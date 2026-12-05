@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BREAKOUTCHARTS — AI Trading Journal</title>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.54.1"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<title>BREAKOUTCHARTS — Trading Journal · V2</title>
+
+
+
 <style>
 :root {
   /* ── GRAPHITE — Bloomberg Terminal ── */
@@ -316,6 +316,10 @@ select option{background:var(--bg3);}
 .takehome-val{font-family:var(--display);font-size:32px;font-weight:800;color:var(--green);}
 .takehome-breakdown{font-family:var(--mono);font-size:10px;color:var(--text3);text-align:right;}
 .takehome-breakdown span{display:block;margin-top:3px;}
+
+:root{--font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--display:system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'Cascadia Code',Consolas,monospace;--bg:#0a0e14;--bg2:#111821;--bg3:#151f2b;--bg4:#202c39;--text:#edf3fa;--text2:#a8b6c7;--text3:#8190a3;--border:rgba(155,178,210,.11);--border2:rgba(155,178,210,.20);--border3:rgba(155,178,210,.36);--r:8px;--rl:12px;--topbar-bg:#0e151e}
+html.light{--text3:#63718c;--topbar-bg:#fff}.topbar{height:auto;min-height:64px;flex-wrap:wrap;overflow:visible;padding:12px 24px}.topbar-right{flex-wrap:wrap}.logo{color:var(--text)}.live-pulse{animation:none;color:var(--text2);border-color:var(--border2);background:var(--bg3)}.live-pulse .dot{animation:none;background:var(--text2)}.main{padding:24px;max-width:1600px}.stat-card{padding:21px 19px}.stat-val{font-variant-numeric:tabular-nums;font-size:26px;letter-spacing:-.045em}.stat-label{font-size:10px}.stat-sub{font-size:11px}.trade-card{padding:18px;box-shadow:none}.trade-card:hover{transform:none;box-shadow:0 6px 20px #0002}.card-name{font-size:15px}.btn{font-size:12px;padding:8px 12px}.chart-empty{display:grid;place-items:center;height:100%;font:11px var(--mono);color:var(--text3);background:var(--bg3);border:1px dashed var(--border2);border-radius:6px}.detail-panel{width:1100px}.detail-chart-wrap{height:auto;min-height:420px;overflow:visible;padding:12px}.chart-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.chart-tools .btn,.chart-tools select{font-size:11px;padding:7px 9px}.chart-readout{font:11px var(--mono);color:var(--text2);min-height:28px;padding:9px 0;white-space:normal}.chart-source{font:10px var(--mono);color:var(--text3);line-height:1.5;padding:5px 0}.local-chart-host{min-height:330px}.tv-frame{width:100%;height:440px;border:1px solid var(--border2);margin-top:8px;border-radius:8px}.status-bar{flex-wrap:wrap}.status-bar .btn{margin-left:auto}.progress-bar{margin-bottom:12px}.chart-wrap svg{display:block}.chart-wrap{overflow:hidden}.analytics-tabs .analytics-tab{font-size:11px}.an-chart-wrap{height:auto;min-height:260px}.modal,.detail-panel{box-shadow:0 24px 80px #0005}.controls{gap:10px}.topbar .btn-red{opacity:.75}.topbar .btn-primary{background:#00e5a0;color:#06281e}.search-input{width:230px}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}@media(max-width:760px){.topbar{padding:10px 12px}.topbar-right{margin-left:0}.main{padding:12px}.detail-panel,.modal{padding:14px}.detail-grid,.an-stat-row{grid-template-columns:repeat(2,1fr)}.an-2col{grid-template-columns:1fr}.summary-bar{gap:8px}.stat-card{padding:12px}.stat-val{font-size:20px}.chart-tools .btn{padding:6px}.tax-summary-hero{grid-template-columns:repeat(2,1fr)}}
+
 </style>
 </head>
 <body>
@@ -323,10 +327,10 @@ select option{background:var(--bg3);}
 <div class="topbar">
   <div class="logo">
     <div class="logo-icon">B</div>
-    <div>BREAKOUTCHARTS<div class="logo-sub">AI TRADING JOURNAL</div></div>
+    <div>BREAKOUTCHARTS<div class="logo-sub">TRADE JOURNAL / V2</div></div>
   </div>
   <div class="logo-divider"></div>
-  <div class="live-pulse"><div class="dot"></div>LIVE</div>
+  <div class="live-pulse"><div class="dot"></div>LOCAL JOURNAL</div>
   <div class="topbar-right">
     <div class="theme-toggle">
       <span class="theme-icon">🌙</span>
@@ -339,25 +343,26 @@ select option{background:var(--bg3);}
     <button class="btn" onclick="openSettings()" title="Price data settings">⚙ Data</button>
     <button class="btn btn-purple" onclick="openAnalytics()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Analytics</button>
     <button class="btn btn-amber" onclick="openRisk()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Risk</button>
-    <button class="btn btn-green" onclick="exportCSV()">↑ Backup</button>
-    <button class="btn btn-green" onclick="document.getElementById('csvFileInput').click()">↓ Restore</button>
+    <button class="btn btn-green" onclick="downloadJSON()">↑ Full backup</button>
+    <button class="btn btn-green" onclick="document.getElementById('jsonFileInput').click()">↓ Restore JSON</button>
     <button class="btn" onclick="openUniversalImport()" style="background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);color:var(--text2);font-weight:600;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import CSV</button>
     <button class="btn btn-red" onclick="clearAllTrades()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>Clear</button>
     <button class="btn btn-primary" onclick="openAddModal()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Trade</button>
   </div>
 </div>
 
+<input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="restoreJSON(event)" />
 <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values,application/csv,application/vnd.ms-excel" style="display:none;" onchange="handleCSVImport(event)" />
 
 <div class="main">
   <div class="status-bar">
     <div class="status-dot" id="statusDot"></div>
     <span id="liveStatus">Ready — loading trades...</span>
-    <span id="lastFetchTime" style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:8px;"></span>
+    <button class="btn btn-cyan" id="refreshNow" onclick="fetchAllPrices()">Refresh prices</button><span id="lastFetchTime" style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:8px;"></span>
   </div>
   <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
   <div class="summary-bar" id="summaryBar"></div>
-  <div class="controls">
+  <div class="controls"><button class="btn" onclick="exportCSV()">Export trade CSV</button><button class="btn" onclick="document.getElementById('csvFileInput').click()">Restore trade CSV</button>
     <div class="tabs">
       <button class="tab active" onclick="setFilter('active',this)">ACTIVE</button>
       <button class="tab" onclick="setFilter('closed',this)">CLOSED</button>
@@ -392,7 +397,7 @@ select option{background:var(--bg3);}
       <button class="analytics-tab" onclick="switchAnTab('dow',this)">DAY-OF-WEEK</button>
       <button class="analytics-tab" onclick="switchAnTab('ee',this)">ENTRY/EXIT EFF.</button>
       <button class="analytics-tab" onclick="switchAnTab('dd',this)">DRAWDOWN</button>
-      <button class="analytics-tab" onclick="switchAnTab('alpha',this)">vs SMALLCAP</button>
+      <button class="analytics-tab" onclick="switchAnTab('alpha',this)">BENCHMARK</button>
       <button class="analytics-tab" onclick="switchAnTab('tax',this)">TAX P&amp;L</button>
     </div>
 
@@ -406,15 +411,15 @@ select option{background:var(--bg3);}
     <div class="an-section" id="an-mfe">
       <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:12px;line-height:1.7;">
         <strong style="color:var(--text2);">MFE</strong> = Max Favourable Excursion (how far price moved in your favour before exit) &nbsp;·&nbsp;
-        <strong style="color:var(--text2);">MAE</strong> = Max Adverse Excursion (how far price moved against you). If MFE ≫ exit gain → you're cutting winners early.
+        <strong style="color:var(--text2);">MAE</strong> = Max Adverse Excursion (how far price moved against you). This tab uses target and stop distances as proxies, not measured excursions.
       </div>
       <div class="an-2col">
         <div class="an-panel">
-          <div class="an-panel-title" style="color:var(--green);">🎯 MFE vs Actual Exit — Are You Leaving Money?</div>
+          <div class="an-panel-title" style="color:var(--green);">🎯 Target vs Actual Exit (proxy)</div>
           <div id="anMFEBars"></div>
         </div>
         <div class="an-panel">
-          <div class="an-panel-title" style="color:var(--red);">⚠ MAE — Max Pain Taken Per Trade</div>
+          <div class="an-panel-title" style="color:var(--red);">⚠ Stop distance (proxy)</div>
           <div id="anMAEBars"></div>
         </div>
       </div>
@@ -463,13 +468,13 @@ select option{background:var(--bg3);}
       <div class="an-chart-wrap" id="anDDChart"></div>
     </div>
 
-    <!-- ALPHA vs SMALLCAP -->
+    <!-- ALPHA BENCHMARK -->
     <div class="an-section" id="an-alpha">
       <!-- controls row -->
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
         <div style="font-family:var(--mono);font-size:10px;color:var(--text3);flex:1;line-height:1.7;">
-          Compares your portfolio's <strong style="color:var(--text2);">time-weighted return</strong> against a Nifty Smallcap index over the same window.
-          <strong style="color:var(--green);">Positive alpha</strong> = you beat the benchmark. Requires a live price fetch.
+          Compares your portfolio's <strong style="color:var(--text2);">capital-weighted trade return</strong> against a Nifty Smallcap index over the same window.
+          <strong style="color:var(--green);">Positive return difference</strong> = your trade return exceeds the selected benchmark return; not risk-adjusted alpha. Requires a live price fetch.
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
           <select id="alphaIndexSelect" class="sort-select" style="font-size:11px;">
@@ -480,7 +485,7 @@ select option{background:var(--bg3);}
             <option value="SETFNN50.NS">SBI Nifty Next 50 ETF</option>
           </select>
           <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:4px;max-width:220px;line-height:1.5;">
-            ⚠ Smallcap index tickers are geo-blocked via the proxy. ETFs above track equivalent indices reliably.
+            ⚠ Benchmark data requires a working Worker. ETF returns may differ from index returns.
           </div>
           <button class="btn btn-cyan" id="alphaFetchBtn" onclick="fetchAlphaData()" style="font-size:11px;padding:6px 14px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -838,8 +843,7 @@ select option{background:var(--bg3);}
   <div class="modal" style="width:620px;">
     <div class="modal-title">Price Data Settings<button class="modal-close" onclick="closeSettings()">✕</button></div>
     <div style="font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.8;margin-bottom:14px;">
-      Free public proxies for Yahoo Finance are unreliable. For stable prices, deploy the free Cloudflare Worker (code provided separately) and paste its URL here.
-      Without it the app still works — it tries public proxies, and you can always set CMP by hand from any trade (₹ CMP button).
+      Charts render locally from saved candles or imported OHLC CSV. The Worker is optional and must return Yahoo-style daily OHLC JSON. Public CORS proxies have been removed. TradingView opens independently; it does not supply journal CMP. Leave the Worker URL blank for offline mode.
     </div>
     <div class="form-group">
       <label>Cloudflare Worker URL</label>
@@ -857,11 +861,6 @@ select option{background:var(--bg3);}
 
 <script>
 const STORAGE_KEY='nexus_trade_v1';
-const PROXIES=[
-  u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
-  u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-  u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)
-];
 let trades=[],currentFilter='active',editingId=null,detailId=null;
 let autoRefreshTimer=null,progressTimer=null,progressStart=null,progressDuration=0;
 let chartInstances={},anChartInstances={};
@@ -870,6 +869,7 @@ let chartInstances={},anChartInstances={};
 function chartTheme(){return document.documentElement.classList.contains('light')?'light':'dark';}
 
 function save(){
+  if(storageRecovery){showToast("Original unreadable storage protected; export current journal or restore JSON.","error");return;}
   const build=withCandles=>JSON.stringify({
     trades:trades.map(({dailyData,livePrice,...t})=>withCandles&&dailyData&&dailyData.length?{...t,dailyData}:t),
     savedAt:new Date().toISOString()
@@ -881,35 +881,16 @@ function save(){
   }
 }
 function load(){
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(!raw||raw==='null'||raw==='{}'){loadDefaults();return;}
-    const d=JSON.parse(raw);
-    const loaded=(d.trades||[]).map(t=>({...t,dailyData:t.dailyData||[]}));
-    if(!loaded.length){loadDefaults();return;}
-    trades=loaded;
-    console.log('Loaded',trades.length,'trades from localStorage, saved:',d.savedAt||'unknown');
-  }catch(e){
-    console.error('Load error:',e);
-    try{localStorage.removeItem(STORAGE_KEY);}catch(e2){}
-    loadDefaults();
-  }
+  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw){trades=[];return;}const d=JSON.parse(raw);if(!Array.isArray(d.trades))throw Error('Invalid journal');trades=d.trades.map(t=>({...t,dailyData:validCandles(t.dailyData)}));}
+  catch(e){console.error(e);trades=[];storageRecovery=true;showToast('Saved journal could not be read. Original storage retained. Restore a backup.','error');}
 }
-function loadDefaults(){
-  const d=(n)=>{const x=new Date();x.setDate(x.getDate()-n);return x.toISOString().split('T')[0];};
-  trades=[
-    {id:1,name:'Reliance Industries',ticker:'RELIANCE.NS',exchange:'NSE',type:'Equity',entry:2820,cmp:2940,qty:10,sl:2760,target:3100,status:'active',date:d(14),setupType:'VCP Breakout',marketContext:'Trending Up',execution:'A Good',emotion:'Confident',notes:'Clean VCP pattern with volume contraction. Strong relative strength vs Nifty.'},
-    {id:2,name:'Tata Consultancy Services',ticker:'TCS.NS',exchange:'NSE',type:'Equity',entry:3850,cmp:4020,qty:5,sl:3780,target:4300,status:'active',date:d(8),setupType:'52W High Breakout',marketContext:'Strong Bull',execution:'A+ Perfect',emotion:'Patient / Disciplined',notes:'Breaking out of multi-month consolidation. IT sector leading.'},
-    {id:3,name:'Infosys Limited',ticker:'INFY.NS',exchange:'NSE',type:'Equity',entry:1480,cmp:1380,qty:20,sl:1440,target:1700,status:'active',date:d(5),setupType:'Pullback Buy',marketContext:'Sideways Chop',execution:'C Late Entry',emotion:'FOMO',notes:'Late entry — entered after a 3% move. Should have waited for pullback.'},
-    {id:4,name:'HDFC Bank',ticker:'HDFCBANK.NS',exchange:'NSE',type:'Equity',entry:1620,cmp:1690,qty:15,sl:1590,target:1800,status:'active',date:d(20),setupType:'Support Bounce',marketContext:'Trending Up',execution:'B Slight Deviation',emotion:'Neutral',notes:'Bounced off 200 DMA with volume. Banking sector strength.'},
-    {id:5,name:'Zomato',ticker:'ZOMATO.NS',exchange:'NSE',type:'Equity',entry:165,exitPrice:195,cmp:195,qty:100,sl:155,target:200,status:'closed',date:d(45),exitDate:d(20),setupType:'Gap & Go',marketContext:'Strong Bull',execution:'A+ Perfect',emotion:'Confident',notes:'Gapped up on earnings. Held for 25 days. Clean exit near target.'},
-    {id:6,name:'IRFC',ticker:'IRFC.NS',exchange:'NSE',type:'Equity',entry:210,exitPrice:180,cmp:180,qty:50,sl:195,target:260,status:'closed',date:d(60),exitDate:d(30),setupType:'Trend Continuation',marketContext:'Sideways Chop',execution:'D FOMO',emotion:'Greedy',notes:'Stopped out. Lesson: trust the stop.'},
-    {id:7,name:'Asian Paints',ticker:'ASIANPAINT.NS',exchange:'NSE',type:'Equity',entry:2800,exitPrice:3250,cmp:3250,qty:8,sl:2700,target:3400,status:'closed',date:d(420),exitDate:d(30),setupType:'Trend Continuation',marketContext:'Strong Bull',execution:'A Good',emotion:'Patient / Disciplined',notes:'Long-term hold. Classic LTCG trade.'},
-  ];save();
-}
+let storageRecovery=false;
+function downloadJSON(){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({version:2,trades,savedAt:new Date().toISOString()},null,2)],{type:'application/json'}));a.href=url;a.download='BreakoutCharts_full_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function restoreJSON(e){const file=e.target.files[0];e.target.value='';if(!file)return;try{const d=JSON.parse(await file.text());if(!Array.isArray(d.trades)||d.trades.some(t=>!t||typeof t.name!=='string'||!Number.isFinite(t.entry)||t.entry<=0||!Number.isFinite(t.qty)||t.qty<=0||!Number.isFinite(t.cmp)))throw Error('Invalid journal backup');if(!confirm(`Replace current journal with ${d.trades.length} backed-up records?`))return;storageRecovery=false;trades=d.trades.map((t,i)=>({...t,id:i+1,dailyData:validCandles(t.dailyData)}));save();renderSummary();renderCards();showToast('Full backup restored','success');}catch(e){showToast(e.message,'error');}}
 
 const pct=(e,c)=>((c-e)/e*100);
 const fmtPct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtINR(v){const a=Math.abs(v),s=v<0?'-':'';if(a>=10000000)return s+'₹'+(a/10000000).toFixed(2)+'Cr';if(a>=100000)return s+'₹'+(a/100000).toFixed(2)+'L';if(a>=1000)return s+'₹'+(a/1000).toFixed(1)+'K';return s+'₹'+a.toFixed(0);}
 const pnlVal=t=>(t.cmp-t.entry)*t.qty;
 const exitPnlVal=t=>((t.exitPrice||t.cmp)-t.entry)*t.qty;
@@ -1118,83 +1099,16 @@ function scoreGrade(s){if(s>=80)return{g:'A+',cls:'a-grade'};if(s>=65)return{g:'
 
 function getSettings(){try{return JSON.parse(localStorage.getItem('bc_settings')||'{}');}catch(e){return{};}}
 const DEFAULT_WORKER_URL='https://noisy-smoke-b5cf.breakoutcharts18.workers.dev';
-function getWorkerUrl(){const u=getSettings().workerUrl;return (u===undefined?DEFAULT_WORKER_URL:u).trim().replace(/\/+$/,'');}
-
-async function fetchPrice(ticker, range='90d'){
-  const parse=data=>{
-    const result=data&&data.chart&&data.chart.result&&data.chart.result[0];
-    if(!result)throw new Error('No data');
-    const meta=result.meta,ts=result.timestamp||[],q=(result.indicators&&result.indicators.quote&&result.indicators.quote[0])||{};
-    const o=q.open||[],h=q.high||[],l=q.low||[],c=q.close||[],v=q.volume||[];
-    const dailyData=[],seen=new Set();
-    for(let i=0;i<ts.length;i++){
-      if(c[i]!=null&&o[i]!=null){
-        const d=new Date(ts[i]*1000).toISOString().split('T')[0];
-        if(!seen.has(d)){seen.add(d);dailyData.push({time:d,open:+o[i].toFixed(2),high:+h[i].toFixed(2),low:+l[i].toFixed(2),close:+c[i].toFixed(2),volume:v[i]||0});}
-      }
-    }
-    return{price:meta.regularMarketPrice,prevClose:meta.chartPreviousClose||meta.previousClose,currency:meta.currency,marketState:meta.marketState,dailyData};
-  };
-  const attempt=async(fullUrl)=>{
-    const ctrl=new AbortController();
-    const timer=setTimeout(()=>ctrl.abort(),8000);
-    try{
-      const res=await fetch(fullUrl,{signal:ctrl.signal});
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      return parse(JSON.parse(await res.text()));
-    }finally{clearTimeout(timer);}
-  };
-  let lastErr;
-  // 1) your own Cloudflare Worker (most reliable)
-  const w=getWorkerUrl();
-  if(w){
-    try{return await attempt(`${w}?symbol=${encodeURIComponent(ticker)}&range=${encodeURIComponent(range)}`);}
-    catch(e){lastErr=e;}
-  }
-  // 2) public CORS proxies, raced in parallel
-  for(const host of ['query1','query2']){
-    const url=`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?interval=1d&range=${range}`;
-    try{return await Promise.any(PROXIES.map(mk=>attempt(mk(url))));}
-    catch(e){lastErr=e;}
-  }
-  throw lastErr||new Error('All price sources failed');
-}
-
-async function fetchAllPrices(){
-  const dot=document.getElementById('statusDot'),status=document.getElementById('liveStatus');
-  const tickers=trades.filter(t=>t.ticker);
-  if(!tickers.length){if(status)status.textContent='No ticker symbols found — add tickers to your trades.';return;}
-  if(dot)dot.className='status-dot fetching';
-  const uniq=[...new Set(tickers.map(t=>t.ticker))];
-  const results={};let success=0,failed=0;
-  for(const tk of uniq){
-    try{
-      if(status)status.textContent=`Fetching ${tk}…`;
-      results[tk]=await fetchPrice(tk);success++;
-    }catch(e){
-      failed++;
-      if(!success&&failed>=2)break; // feed is down — stop early instead of waiting on every ticker
-    }
-  }
-  tickers.forEach(t=>{
-    const r=results[t.ticker];if(!r)return;
-    if(t.status==='active'){t.cmp=+r.price.toFixed(2);t.livePrice=t.cmp;t.liveChange=r.prevClose?((r.price-r.prevClose)/r.prevClose*100):null;}
-    t.lastFetched=new Date().toISOString();t.dailyData=r.dailyData;
-  });
-  if(success)save();
-  const feedDown=!success;
-  if(dot)dot.className=feedDown?'status-dot error':'status-dot';
-  if(status){
-    status.textContent=feedDown
-      ?'⚠ Price feed unreachable — open ⚙ Data to connect a Cloudflare Worker, or update CMP manually from a trade.'
-      :`Updated ${success} ticker${success!==1?'s':''}${failed?` · ${failed} failed`:''} · ${new Date().toLocaleTimeString('en-IN')}`;
-  }
-  const ft=document.getElementById('lastFetchTime');
-  if(ft&&success)ft.textContent='Last: '+new Date().toLocaleTimeString('en-IN');
-  renderSummary();renderCards();
-  if(success)showToast('Live prices updated ✓','success');
-  else showToast('Price feed unreachable — see ⚙ Data','error');
-}
+function getWorkerUrl(){const u=getSettings().workerUrl;return String(u===undefined?DEFAULT_WORKER_URL:u||'').trim().replace(/\/+$/,'');}
+let feedBusy=false,feedGeneration=0;const inFlight=new Map();
+function requiredRange(list){const oldest=list.reduce((n,t)=>Math.min(n,Date.parse(t.date)||Date.now()),Date.now());const days=(Date.now()-oldest)/86400000+30;return days<85?'3mo':days<175?'6mo':days<350?'1y':days<715?'2y':days<1800?'5y':'10y';}
+async function requestJSON(url,ms=8500){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);try{const r=await fetch(url,{signal:ctrl.signal,credentials:'omit',cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}catch(e){throw Error(e.name==='AbortError'?'Request timed out':e.message);}finally{clearTimeout(timer);}}
+function parseFeed(data){const r=data?.chart?.result?.[0];if(!r)throw Error(data?.chart?.error?.description||'No Yahoo chart result');const q=r.indicators?.quote?.[0]||{},m=r.meta||{};const tz=m.exchangeTimezoneName||'Asia/Kolkata';let df;try{df=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'});}catch{df=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});}const day=n=>{const p=df.formatToParts(new Date(n*1000));return ['year','month','day'].map(k=>p.find(x=>x.type===k)?.value).join('-');};const dailyData=validCandles((r.timestamp||[]).map((n,i)=>({time:Number.isFinite(n)?day(n):'',open:q.open?.[i],high:q.high?.[i],low:q.low?.[i],close:q.close?.[i],volume:q.volume?.[i]})));if(!dailyData.length)throw Error('No valid OHLC candles returned');const p=Number(m.regularMarketPrice);return{price:p>0?p:dailyData.at(-1).close,prevClose:dailyData.length>1?dailyData.at(-2).close:null,currency:m.currency||'INR',marketState:m.marketState||'unknown',dailyData,quoteTime:m.regularMarketTime?new Date(m.regularMarketTime*1000).toISOString():dailyData.at(-1).time,source:'Worker / Yahoo (unverified delay)'};}
+async function fetchPrice(ticker,range='3mo',override){ticker=String(ticker||'').trim().toUpperCase();if(!ticker)throw Error('Ticker missing');if(range==='90d')range='3mo';if(range==='3y')range='5y';const worker=override===undefined?getWorkerUrl():override;if(!worker)throw Error('No data Worker configured');const key=worker+'|'+ticker+'|'+range;if(inFlight.has(key))return inFlight.get(key);const p=(async()=>{const url=new URL(worker);if(url.protocol!=='https:')throw Error('Worker must use HTTPS');url.searchParams.set('symbol',ticker);url.searchParams.set('range',range);return parseFeed(await requestJSON(url));})();inFlight.set(key,p);try{return await p;}finally{inFlight.delete(key);}}
+function applyPrice(t,r){t.dailyData=combineCandles(t.dailyData,r.dailyData);t.candleSource=r.source;if(t.status==='active'&&r.price>0){t.cmp=+r.price.toFixed(2);t.liveChange=null;t.quoteTime=r.quoteTime;t.quoteSource=r.source;}t.lastFetched=new Date().toISOString();}
+async function fetchAllPrices(){if(feedBusy){showToast('Refresh already running','info');return;}const status=document.getElementById('liveStatus'),dot=document.getElementById('statusDot'),prog=document.getElementById('progressFill');const keys=[...new Set(trades.map(chartTicker).filter(Boolean))];if(!keys.length){status.textContent='Journal ready · add or import trades';return;}if(!getWorkerUrl()){status.textContent='Offline mode · Worker disabled · saved data retained';return;}feedBusy=true;const gen=++feedGeneration;let ok=0,fail=0,done=0,err='',next=0;dot.className='status-dot fetching';const button=document.getElementById('refreshNow');if(button)button.disabled=true;const run=async()=>{while(next<keys.length&&gen===feedGeneration){const key=keys[next++];try{const r=await fetchPrice(key,requiredRange(trades.filter(t=>chartTicker(t)===key)));if(gen!==feedGeneration)return;trades.filter(t=>chartTicker(t)===key).forEach(t=>applyPrice(t,r));ok++;}catch(e){fail++;err=e.message;}finally{done++;if(gen===feedGeneration){status.textContent=`Data refresh ${done}/${keys.length} · ${ok} received · ${fail} failed`;prog.style.width=(done/keys.length*100)+'%';}}if(ok===0&&fail>=3)break;}};try{await Promise.all(Array.from({length:Math.min(3,keys.length)},run));if(gen!==feedGeneration)return;if(ok){save();renderSummary();renderCards();if(detailId!==null)openDetail(detailId);}dot.className='status-dot'+(fail||!ok?' error':'');status.textContent=`${ok} updated · ${fail} failed · ${Math.max(0,keys.length-done)} skipped${err?' · '+err:''} · saved candles retained`;document.getElementById('lastFetchTime').textContent=ok?'Fetched '+new Date().toLocaleTimeString('en-IN'):'';}finally{feedBusy=false;if(button)button.disabled=false;}}
+async function fetchOneTrade(id){const t=trades.find(t=>t.id===id);if(!t)return;const key=chartTicker(t);if(!key){showToast('Add a ticker first','error');return;}showToast('Fetching '+key+'…','info');try{const r=await fetchPrice(key,requiredRange([t]));trades.filter(x=>chartTicker(x)===key).forEach(x=>applyPrice(x,r));save();renderSummary();renderCards();if(detailId===id)openDetail(id);showToast(`${r.dailyData.length} candles received`,'success');}catch(e){showToast(`Feed unavailable: ${e.message}. Cached data retained.`,'error');}}
+async function testWorkerUrlV2(){const out=document.getElementById('setWorkerResult'),url=document.getElementById('setWorkerUrl').value.trim();out.textContent='Testing…';try{if(!url)throw Error('Enter a Worker URL');const r=await fetchPrice('RELIANCE.NS','5d',url);out.textContent=`Connected · ${r.dailyData.length} candles · last ${r.dailyData.at(-1).time}`;out.style.color='var(--green)';}catch(e){out.textContent='Failed: '+e.message;out.style.color='var(--red)';}}
 
 async function testTicker(){
   const t=document.getElementById('fTicker').value.trim();
@@ -1278,48 +1192,38 @@ function renderSummary(){
     <div class="stat-card hl-amber"><div class="stat-label">Open Risk</div><div class="stat-val ${s.openRiskPct>5?'r':s.openRiskPct>2?'a':'g'}">${s.openRiskPct.toFixed(1)}%</div><div class="stat-sub">of deployed capital</div></div>`;
 }
 
-function drawCandleChart(containerId,trade,isDetail=false){
-  if(chartInstances[containerId]){try{chartInstances[containerId].destroy();}catch(e){}}
-  const el=document.getElementById(containerId);if(!el)return;
-  const data=trade.dailyData||[];
-  if(!data.length){el.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--text3);flex-direction:column;gap:8px;"><div style="font-size:24px;opacity:0.3;">📈</div>No chart data — fetch prices</div>`;return;}
-  const series=data.map(d=>({x:new Date(d.time).getTime(),y:[d.open,d.high,d.low,d.close]}));
-  const annotations={yaxis:[],xaxis:[],points:[]};
-  if(isDetail){
-    annotations.yaxis.push({value:trade.entry,borderColor:'#888',strokeDashArray:4,borderWidth:1,label:{text:'ENTRY  ₹'+trade.entry,position:'right',offsetX:0,style:{background:'#272727',color:'#f0f0f0',fontSize:'8px',fontFamily:'Space Mono',padding:{top:2,bottom:2,left:6,right:6}}}});
-    if(trade.sl)annotations.yaxis.push({value:trade.sl,borderColor:'#ff4d6a',strokeDashArray:4,borderWidth:1,label:{text:'SL  ₹'+trade.sl,position:'right',offsetX:0,style:{background:'#ff4d6a',color:'#fff',fontSize:'8px',fontFamily:'Space Mono',padding:{top:2,bottom:2,left:6,right:6}}}});
-    if(trade.target)annotations.yaxis.push({value:trade.target,borderColor:'#00e5a0',strokeDashArray:4,borderWidth:1,label:{text:'TARGET  ₹'+trade.target,position:'right',offsetX:0,style:{background:'#00e5a0',color:'#000',fontSize:'8px',fontFamily:'Space Mono',padding:{top:2,bottom:2,left:6,right:6}}}});
-    // Entry arrow (no label text)
-    const findCandle=(date)=>data.find(d=>d.time===date)||data.reduce((best,d)=>Math.abs(new Date(d.time)-new Date(date))<Math.abs(new Date(best.time)-new Date(date))?d:best,data[0]);
-    const entryCandle=findCandle(trade.date);
-    if(entryCandle)annotations.points.push({x:new Date(entryCandle.time).getTime(),y:entryCandle.low,yAxisIndex:0,marker:{size:7,fillColor:'#f0f0f0',strokeColor:'#000',strokeWidth:1.5,shape:'triangle',offsetY:10},label:{text:'',borderColor:'transparent',borderWidth:0}});
-    // All exit arrows — from trade.allExits if available (multi-exit), else single exit
-    const exits=trade.allExits||((trade.status==='closed'&&trade.exitDate)?[{exitDate:trade.exitDate,exitPrice:trade.exitPrice||trade.cmp,qty:trade.qty}]:[]);
-    exits.forEach(ex=>{
-      const exitCandle=findCandle(ex.exitDate);
-      const exitPnl=(ex.exitPrice-trade.entry)*ex.qty;
-      const exitColor=exitPnl>=0?'#00e5a0':'#ff4d6a';
-      if(exitCandle)annotations.points.push({x:new Date(exitCandle.time).getTime(),y:exitCandle.high,yAxisIndex:0,marker:{size:7,fillColor:exitColor,strokeColor:'#fff',strokeWidth:1.5,shape:'triangle',offsetY:-10,cssClass:'exit-marker'},label:{text:'',borderColor:'transparent',borderWidth:0}});
-    });
-  }
-  const opts={
-    series:[{data:series}],
-    chart:{type:'candlestick',height:isDetail?320:100,background:'transparent',foreColor:'var(--text3)',toolbar:{show:isDetail,tools:{download:false,selection:true,zoom:true,zoomin:true,zoomout:true,pan:true,reset:true}},animations:{enabled:false},sparkline:{enabled:!isDetail},parentHeightOffset:0,
-      events:{mounted:(ctx)=>{if(isDetail)styleExitMarker(ctx);},updated:(ctx)=>{if(isDetail)styleExitMarker(ctx);}}},
-    plotOptions:{candlestick:{colors:{upward:'#00e5a0',downward:'#ff4d6a'},wick:{useFillColor:true}}},
-    annotations:isDetail?annotations:{},
-    xaxis:{type:'datetime',labels:{show:isDetail,style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'}},axisBorder:{show:false},axisTicks:{show:false},tooltip:{enabled:false}},
-    yaxis:{show:isDetail,labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'},formatter:v=>v?'₹'+v.toFixed(0):''}},
-    grid:{show:isDetail,borderColor:'rgba(255,255,255,0.04)',strokeDashArray:4,padding:isDetail?{top:8,right:90,bottom:8,left:4}:{top:0,right:0,bottom:0,left:0}},
-    tooltip:{theme:'dark',x:{format:'dd MMM yy'},custom:isDetail?function({dataPointIndex,w}){
-      const o=w.globals.seriesCandleO[0][dataPointIndex],h=w.globals.seriesCandleH[0][dataPointIndex],l=w.globals.seriesCandleL[0][dataPointIndex],c=w.globals.seriesCandleC[0][dataPointIndex];
-      if(o==null)return'';const clr=c>=o?'#00e5a0':'#ff4d6a',chg=((c-o)/o*100).toFixed(2);
-      return`<div style="padding:10px 14px;font-family:'Space Mono',monospace;font-size:11px;background:#1e1e1e;border:1px solid rgba(255,255,255,0.1);min-width:160px;"><div style="color:${clr};font-weight:700;margin-bottom:8px;font-size:10px;">${c>=o?'▲':'▼'} ${chg}%</div><div style="display:grid;grid-template-columns:auto auto;gap:3px 16px;color:#909090;"><span>Open</span><span style="color:#f0f0f0;text-align:right;">₹${o.toFixed(2)}</span><span>High</span><span style="color:#00e5a0;text-align:right;">₹${h.toFixed(2)}</span><span>Low</span><span style="color:#ff4d6a;text-align:right;">₹${l.toFixed(2)}</span><span>Close</span><span style="color:${clr};text-align:right;">₹${c.toFixed(2)}</span></div></div>`;
-    }:undefined}
-  };
-  try{const chart=new ApexCharts(el,opts);chart.render();chartInstances[containerId]=chart;}catch(e){console.warn('Chart error',e);}
+// Local, dependency-free chart engine. No market data is fabricated.
+const svgNS='http://www.w3.org/2000/svg';
+function S(tag,attrs={},txt){const e=document.createElementNS(svgNS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(txt!==undefined)e.textContent=txt;return e;}
+function cssVar(k){return getComputedStyle(document.documentElement).getPropertyValue(k).trim();}
+function validCandles(rows){const m=new Map();for(const d of Array.isArray(rows)?rows:[]){if(!d||typeof d.time!=='string')continue;const time=d.time.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(time)||!Number.isFinite(Date.parse(time)))continue;const a=[d.open,d.high,d.low,d.close];if(a.some(v=>v===null||v===''||!Number.isFinite(Number(v))||Number(v)<=0))continue;const [open,high,low,close]=a.map(Number);if(high<Math.max(open,close)||low>Math.min(open,close)||high<low)continue;m.set(time,{time,open,high,low,close,volume:Math.max(0,Number(d.volume)||0)});}return [...m.values()].sort((a,b)=>a.time.localeCompare(b.time));}
+function combineCandles(a,b){return validCandles([...(a||[]),...(b||[])]);}
+function chartTicker(t){let s=(t.ticker||'').trim().toUpperCase();if(!s)return '';if(s.includes(':')){const [ex,sym]=s.split(':');s=sym+(ex==='BSE'?'.BO':'.NS');}if(!s.includes('.')&&!s.startsWith('^')&&!s.includes('='))s+=t.exchange==='BSE'?'.BO':'.NS';return s;}
+function tvSymbol(t){const s=chartTicker(t);if(!s||!/^[A-Z0-9&_.-]+\.(NS|BO)$/.test(s))return '';return (s.endsWith('.BO')?'BSE:':'NSE:')+s.slice(0,-3);}
+function tvUrl(t){const s=tvSymbol(t);return s?'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(s):'https://www.tradingview.com/chart/';}
+function svgText(svg,x,y,text,extra={}){svg.append(S('text',{x,y,fill:'var(--text2)','font-size':10,'font-family':'ui-monospace,monospace',...extra},text));}
+function fmtAxis(n){return Math.abs(n)>=100000?fmtINR(n):Number(n.toPrecision(5)).toLocaleString('en-IN');}
+class LocalAnalyticsChart{
+ constructor(el,opts){this.el=el;this.o=opts;this.node=null;}
+ destroy(){this.node?.remove();this.node=null;}
+ updateOptions(){this.render();}
+ render(){this.destroy();if(!this.el)return;const o=this.o,series=o.series||[],bar=o.chart?.type==='bar';const w=Math.max(320,this.el.clientWidth||720),h=o.chart?.height||248,L=64,R=Array.isArray(o.yaxis)?65:16,T=series.length>1?25:12,B=30;const pw=w-L-R,ph=h-T-B;const all=series.map(s=>(s.data||[]).map((p,i)=>typeof p==='number'?{x:i,y:p}:{x:Number(p.x),y:p.y===null?NaN:Number(p.y)}).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));const svg=S('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',height:h,role:'img','aria-label':series.map(s=>s.name).join(' and ')});this.node=svg;this.el.append(svg);if(!all.some(a=>a.length)){svgText(svg,w/2,h/2,'No data available',{'text-anchor':'middle'});return;}const xs=all.flat().map(p=>p.x),xmin=Math.min(...xs),xmax=Math.max(...xs);const x=v=>bar?L+(v+.5)*pw/Math.max(1,(o.xaxis?.categories||all[0]).length):L+(v-xmin)/(xmax-xmin||1)*pw;const dual=Array.isArray(o.yaxis);const scales=(dual?all:[all.flat()]).map(a=>{const ys=a.map(p=>p.y);let mn=Math.min(...ys),mx=Math.max(...ys);if(bar){mn=Math.min(0,mn);mx=Math.max(0,mx);}if(mn===mx){mn-=1;mx+=1;}const pad=(mx-mn)*.08;return {mn:mn-pad,mx:mx+pad};});const y=(v,i=0)=>{const s=scales[dual?i:0]||scales[0];return T+(s.mx-v)/(s.mx-s.mn)*ph;};for(let j=0;j<=4;j++){const yy=T+j*ph/4;svg.append(S('line',{x1:L,x2:w-R,y1:yy,y2:yy,stroke:'var(--border2)','stroke-dasharray':'3 4'}));scales.forEach((s,i)=>{const val=s.mx-(s.mx-s.mn)*j/4;const conf=dual?o.yaxis[i]:o.yaxis;let label;try{label=conf?.labels?.formatter?.(val)||fmtAxis(val);}catch{label=fmtAxis(val);}svgText(svg,i?w-R+5:L-5,yy+3,String(label).slice(0,20),{'text-anchor':i?'start':'end'});});}const colors=o.colors||['#00e5a0','#8997b3'];all.forEach((a,i)=>{const color=colors[i]||colors[0];if(bar){const bw=Math.max(3,pw/Math.max(1,a.length)*.55);a.forEach((p,j)=>{const yy=y(p.y,i),zero=y(0,i);const rect=S('rect',{x:x(p.x)-bw/2,y:Math.min(yy,zero),width:bw,height:Math.max(1,Math.abs(yy-zero)),rx:3,fill:o.plotOptions?.bar?.distributed?(colors[j]||color):color});rect.append(S('title',{},`${o.xaxis?.categories?.[j]||j}: ${fmtAxis(p.y)}`));svg.append(rect);});}else{const pts=a.map(p=>`${x(p.x)},${y(p.y,i)}`).join(' ');if(a.length>1)svg.append(S('polyline',{points:pts,fill:'none',stroke:color,'stroke-width':2,'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));a.forEach((p,j)=>{if(a.length<100||j===a.length-1){const dot=S('circle',{cx:x(p.x),cy:y(p.y,i),r:2.5,fill:color});dot.append(S('title',{},`${series[i].name}: ${fmtAxis(p.y)}`));svg.append(dot);}});}if(series.length>1){svgText(svg,L+i*pw/series.length,12,series[i].name,{fill:color});}});const labels=o.xaxis?.categories;if(labels){labels.forEach((v,i)=>svgText(svg,x(i),h-8,String(v),{'text-anchor':'middle','font-size':9}));}else{for(let i=0;i<=4;i++){const val=xmin+(xmax-xmin)*i/4;svgText(svg,L+pw*i/4,h-8,o.xaxis?.type==='datetime'?new Date(val).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):fmtAxis(val),{'text-anchor':i===0?'start':i===4?'end':'middle','font-size':9});}}}
 }
-function styleExitMarker(ctx){try{ctx.el.querySelectorAll('.exit-marker').forEach(m=>{const u=m.querySelector('use')||m;u.style.transform='rotate(180deg)';u.style.transformBox='fill-box';u.style.transformOrigin='center';});}catch(e){}}
+function candleSVG(host,rows,trade,detail,settings={}){
+ const w=Math.max(detail?320:180,host.clientWidth||700),h=detail?330:100;const L=detail?10:2,R=detail?67:2,T=detail?14:4,B=detail?27:4,V=detail&&settings.volume?53:0;const pw=w-L-R,ph=h-T-B-V;const svg=S('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',height:h,role:'img','aria-label':'OHLC candlestick chart'});host.replaceChildren(svg);if(!rows.length){svgText(svg,w/2,h/2,'No saved candles',{'text-anchor':'middle'});return;}
+ const mn=Math.min(...rows.map(d=>d.low)),mx=Math.max(...rows.map(d=>d.high)),pad=Math.max((mx-mn)*.1,mx*.003);const low=mn-pad,high=mx+pad,step=pw/rows.length;const x=i=>L+(i+.5)*step,y=p=>T+(high-p)/(high-low)*ph;const up=cssVar('--green'),down=cssVar('--red');
+ if(detail){for(let i=0;i<=4;i++){const yy=T+i*ph/4;svg.append(S('line',{x1:L,x2:w-R,y1:yy,y2:yy,stroke:'var(--border2)','stroke-dasharray':'3 4'}));svgText(svg,w-R+5,yy+3,fmtAxis(high-(high-low)*i/4));}}
+ const vmax=Math.max(1,...rows.map(d=>d.volume));rows.forEach((d,i)=>{const c=d.close>=d.open?up:down,xx=x(i);svg.append(S('line',{x1:xx,x2:xx,y1:y(d.high),y2:y(d.low),stroke:c}));svg.append(S('rect',{x:xx-Math.max(1,step*.65)/2,y:Math.min(y(d.open),y(d.close)),width:Math.max(1,step*.65),height:Math.max(1,Math.abs(y(d.open)-y(d.close))),fill:c,rx:.5}));if(V)svg.append(S('rect',{x:xx-Math.max(1,step*.65)/2,y:T+ph+V-2-d.volume/vmax*(V-7),width:Math.max(1,step*.65),height:d.volume/vmax*(V-7),fill:c,opacity:.45}));});
+ if(!detail)return;
+ if(settings.ema){const full=settings.full||rows,offset=full.length-rows.length;for(const [period,color] of [[21,'#f7b955'],[50,'#6ea8fe'],[200,'#b593ff']]){if(full.length<period)continue;let val=full.slice(0,period).reduce((a,d)=>a+d.close,0)/period;const pts=[];for(let i=period-1;i<full.length;i++){if(i>period-1)val+=2/(period+1)*(full[i].close-val);if(i>=offset&&val>=low&&val<=high)pts.push(`${x(i-offset)},${y(val)}`);else if(i>=offset&&pts.length){svg.append(S('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':1.5}));pts.length=0;}}if(pts.length)svg.append(S('polyline',{points:pts.join(' '),fill:'none',stroke:color,'stroke-width':1.5}));}}
+ for(const [label,p,color] of [['ENTRY',trade.entry,'#a3a9b5'],['SL',trade.sl,down],['TARGET',trade.target,up]]){if(p>0&&p>=low&&p<=high){svg.append(S('line',{x1:L,x2:w-R,y1:y(p),y2:y(p),stroke:color,'stroke-dasharray':'5 4'}));svgText(svg,L+4,y(p)-4,`${label} ${p}`,{fill:color,'font-size':9});}}
+ const mark=(date,p,label,color)=>{if(!date||date<rows[0].time||date>(rows.at(-1).endTime||rows.at(-1).time))return;const i=rows.findIndex(d=>d.time===date||(d.endTime&&d.time<=date&&date<=d.endTime));if(i<0)return;const d=rows[i],yy=y(p>=low&&p<=high?p:label==='B'?d.low:d.high);const c=S('circle',{cx:x(i),cy:yy,r:7,fill:color,stroke:'var(--bg2)','stroke-width':1.5});c.append(S('title',{},`${label==='B'?'Entry':'Exit'} ${date} ₹${p}`));svg.append(c);svgText(svg,x(i),yy+3,label,{'text-anchor':'middle',fill:'#101010','font-size':9,'font-weight':800});};mark(trade.date,trade.entry,'B','#d4d8e2');for(const e of trade.allExits||((trade.status==='closed'&&trade.exitDate)?[{exitDate:trade.exitDate,exitPrice:trade.exitPrice||trade.cmp}]:[]))mark(e.exitDate,e.exitPrice,'S',e.exitPrice>=trade.entry?up:down);
+ const n=Math.min(5,rows.length);for(let j=0;j<n;j++){const i=Math.round(j*(rows.length-1)/Math.max(1,n-1));svgText(svg,x(i),h-8,rows[i].time.slice(5),{'text-anchor':j===0?'start':j===n-1?'end':'middle','font-size':9});}
+ const cursor=S('line',{x1:0,x2:0,y1:T,y2:h-B,stroke:'var(--text2)','stroke-dasharray':'3 3',visibility:'hidden'});svg.append(cursor);svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const xx=(e.clientX-r.left)*w/r.width,i=Math.min(rows.length-1,Math.max(0,Math.floor((xx-L)/step)));const d=rows[i];cursor.setAttribute('x1',x(i));cursor.setAttribute('x2',x(i));cursor.setAttribute('visibility','visible');settings.readout?.(d);});svg.addEventListener('pointerleave',()=>{cursor.setAttribute('visibility','hidden');settings.readout?.(rows.at(-1));});settings.readout?.(rows.at(-1));
+}
+function aggregateCandles(rows,mode){if(mode==='D')return rows;const map=new Map();for(const d of rows){let k=d.time.slice(0,7);if(mode==='W'){const dt=new Date(d.time+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()-((dt.getUTCDay()+6)%7));k=dt.toISOString().slice(0,10);}const old=map.get(k);if(!old)map.set(k,{...d,endTime:d.time});else{old.high=Math.max(old.high,d.high);old.low=Math.min(old.low,d.low);old.close=d.close;old.volume+=d.volume;old.endTime=d.time;}}return [...map.values()];}
+function drawCandleChart(containerId,trade,isDetail=false){const el=document.getElementById(containerId);if(!el)return;const data=validCandles(trade.dailyData);if(!isDetail){if(!data.length){el.replaceChildren();const m=document.createElement('div');m.className='chart-empty';m.textContent='No candles saved · open chart';el.append(m);}else candleSVG(el,data.slice(-60),trade,false);return;}el.replaceChildren();const tools=document.createElement('div');tools.className='chart-tools';const read=document.createElement('div');read.className='chart-readout';const host=document.createElement('div');host.className='local-chart-host';const info=document.createElement('div');info.className='chart-source';const btn=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=fn;tools.append(b);return b;};let mode='D',count=90,ema=false,volume=true;const ranges=document.createElement('select');ranges.className='sort-select';for(const [v,l] of [[30,'30 bars'],[90,'90 bars'],[180,'180 bars'],[365,'365 bars'],[0,'All bars']])ranges.add(new Option(l,v));ranges.value='90';tools.append(ranges);ranges.onchange=()=>{count=+ranges.value;draw();};const tf=document.createElement('select');tf.className='sort-select';for(const [v,l] of [['D','Daily'],['W','Weekly'],['M','Monthly']])tf.add(new Option(l,v));tools.append(tf);tf.onchange=()=>{mode=tf.value;draw();};btn('EMA 21/50/200',()=>{ema=!ema;draw();});btn('Volume',()=>{volume=!volume;draw();});btn('Fetch candles',()=>fetchOneTrade(trade.id));btn('Import OHLC',()=>{const inp=document.createElement('input');inp.type='file';inp.accept='.csv,.txt';inp.onchange=async()=>{if(!inp.files[0])return;try{const rows=parseOHLC(await inp.files[0].text());if(!rows.length)throw Error('No valid OHLC rows. Use Date,Open,High,Low,Close,Volume.');const t=trades.find(t=>t.id===trade.id);if(!t)return;const key=chartTicker(t);for(const x of trades.filter(x=>x.id===t.id||(key&&chartTicker(x)===key))){x.dailyData=combineCandles(x.dailyData,rows);x.candleSource='Imported / cached';}save();renderCards();if(detailId===trade.id)openDetail(trade.id);showToast(`${rows.length} candles imported; CMP unchanged`,'success');}catch(e){showToast(e.message,'error');}};inp.click();});btn('TradingView ↗',()=>window.open(tvUrl(trade),'_blank','noopener,noreferrer'));btn('TV chart',()=>{if(!tvSymbol(trade)){showToast('Add a valid NSE/BSE ticker first','error');return;}const old=el.querySelector('.tv-frame');if(old){old.remove();host.hidden=false;read.hidden=false;info.hidden=false;return;}const frame=document.createElement('iframe');frame.className='tv-frame';frame.title='TradingView chart';frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');const conf=JSON.stringify({symbol:tvSymbol(trade),interval:'D',timezone:'Asia/Kolkata',theme:chartTheme(),style:'1',locale:'en',autosize:true,allow_symbol_change:false,hide_side_toolbar:false,withdateranges:true});const closeScript='</scr'+'ipt>';frame.srcdoc='<html><body style="margin:0"><div class="tradingview-widget-container" style="height:100vh;width:100%"><div class="tradingview-widget-container__widget" style="height:calc(100% - 28px);width:100%"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Chart by TradingView</a></div><script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>'+conf+closeScript+'</div></body></html>';host.hidden=true;read.hidden=true;info.hidden=true;el.append(frame);showToast('External chart requires internet. If blocked, use TradingView ↗.','info');});el.append(tools,read,host,info);function draw(){const all=aggregateCandles(data,mode),rows=count?all.slice(-count):all;info.textContent=data.length?`${trade.candleSource||'Saved candles'} · ${data.length} daily bars · ${data[0].time} → ${data.at(-1).time} · EMA: amber 21 / blue 50 / violet 200${ema?'':' (off)'}`:'No candle history. Import OHLC CSV, connect your data Worker, or open TradingView. No synthetic candles.';if(!rows.length){read.textContent='Date, Open, High, Low, Close, Volume';}candleSVG(host,rows,trade,true,{full:all,ema,volume,readout:d=>{read.textContent=`${d.time}${d.endTime&&d.endTime!==d.time?' – '+d.endTime:''}  O ${d.open.toFixed(2)}  H ${d.high.toFixed(2)}  L ${d.low.toFixed(2)}  C ${d.close.toFixed(2)}  Vol ${d.volume.toLocaleString('en-IN')}`;}});}draw();}
+function parseOHLC(text){const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);const h=parseCSVLine(lines.shift()||'').map(x=>x.trim().toLowerCase().replace(/[^a-z]/g,''));const ix=(...names)=>h.findIndex(x=>names.includes(x));const ids=[ix('date','time','timestamp','datetime'),ix('open'),ix('high'),ix('low'),ix('close'),ix('volume','vol')];if(ids.slice(0,5).some(i=>i<0))throw Error('CSV requires Date, Open, High, Low, Close; Volume optional.');return validCandles(lines.map(line=>{const r=parseCSVLine(line);let time=(r[ids[0]]||'').trim();if(/^\d{10,13}$/.test(time)){const n=Number(time);time=new Date(time.length===10?n*1000:n).toISOString().slice(0,10);}else if(/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(time)){const [d,m,y]=time.split(/[-/]/);time=`${y}-${m}-${d}`;}return {time,open:r[ids[1]],high:r[ids[2]],low:r[ids[3]],close:r[ids[4]],volume:r[ids[5]]};}));}
 
 // ── Card status: determines if a trade needs action or is healthy ──
 function getCardStatus(t, curPctAgg){
@@ -1400,13 +1304,13 @@ function renderCards(){
     const taxInfo=t.status==='closed'?taxClassifyTrade(t):null;
 
     let badges='';
-    if(isActive&&t.ticker)badges+=`<span class="badge badge-live">LIVE</span>`;
+    if(isActive&&t.ticker)badges+=`<span class="badge badge-tag">${t.quoteTime?"LAST "+String(t.quoteTime).slice(0,10):"MANUAL / SAVED"}</span>`;
     else if(!isActive)badges+=`<span class="badge badge-closed">CLOSED</span>`;
     if(isMulti)badges+=`<span class="badge" style="background:rgba(255,255,255,0.06);color:var(--text2);border-color:rgba(255,255,255,0.12);">${members.length} EXITS</span>`;
     if(taxInfo)badges+=`<span class="badge ${taxInfo.type==='LTCG'?'badge-ltcg':'badge-stcg'}">${taxInfo.type}</span>`;
     if(t.sl&&isActive){const rp=((t.entry-t.sl)/t.entry*100);badges+=rp<3?`<span class="badge badge-safe">SL ${rp.toFixed(1)}%</span>`:`<span class="badge badge-risk">SL ${rp.toFixed(1)}%</span>`;}
-    if(t.setupType)badges+=`<span class="badge badge-tag">${t.setupType}</span>`;
-    if(t.emotion&&(t.emotion==='FOMO'||t.emotion==='Revenge Trading'))badges+=`<span class="badge badge-risk">${t.emotion}</span>`;
+    if(t.setupType)badges+=`<span class="badge badge-tag">${escapeHtml(t.setupType)}</span>`;
+    if(t.emotion&&(t.emotion==='FOMO'||t.emotion==='Revenge Trading'))badges+=`<span class="badge badge-risk">${escapeHtml(t.emotion)}</span>`;
     const cardClass=isActive?(positive?'profit':'loss'):'closed';
     const dayChg=t.liveChange!=null&&isActive?`<div class="price-change" style="color:${t.liveChange>=0?'var(--green)':'var(--red)'}">${t.liveChange>=0?'+':''}${t.liveChange.toFixed(2)}% today</div>`:'';
 
@@ -1429,7 +1333,7 @@ function renderCards(){
     const targetCol=t.target?`<div class="price-col" style="text-align:right;"><div class="price-label">Target</div><div class="price-val g">₹${t.target}</div></div>`:'';
     div.innerHTML=`
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
-        <div class="card-name" style="margin:0;">${t.name}</div>
+        <div class="card-name" style="margin:0;">${escapeHtml(t.name)}</div>
         <div class="card-pct ${positive?'g':'r'}" style="font-size:18px;">${fmtPct(curPctAgg)}</div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -1451,8 +1355,7 @@ function renderCards(){
       ${multiExitStrip}
       ${t.sl&&isActive?`<div class="risk-meter"><div class="risk-fill" style="width:${Math.min(100,Math.max(0,((t.cmp||t.entry)-t.sl)/(t.entry-t.sl)*100))}%;background:${positive?'var(--green)':'var(--red)'};"></div></div>`:''}`;
     grid.appendChild(div);
-    const capturedId=t.id;
-    setTimeout(()=>drawCandleChart('chart_'+capturedId,t,false), cardIndex*40);
+    drawCandleChart('chart_'+t.id,t,false);
   });
 }
 
@@ -1469,7 +1372,7 @@ function openDetail(id){
   const closedSiblings=siblings.filter(x=>x.status==='closed'&&x.exitDate);
   const totalQty=siblings.reduce((s,x)=>s+x.qty,0);
   const totalPnl=siblings.reduce((s,x)=>s+(x.status==='closed'?exitPnlVal(x):pnlVal(x)),0);
-  const totalInvested=siblings.reduce((s,x)=>s+t.entry*x.qty,0);
+  const totalInvested=siblings.reduce((s,x)=>s+x.entry*x.qty,0);
   const curPctAgg=totalInvested>0?(totalPnl/totalInvested*100):0;
 
   // For single trade fallback
@@ -1486,15 +1389,15 @@ function openDetail(id){
   const taxType=allTaxInfo.length?allTaxInfo[0].type:null;
 
   document.getElementById('detailName').textContent=t.name;
-  document.getElementById('detailTicker').textContent=`${t.ticker||'MANUAL'} · ${t.exchange} · ${t.type}${isMulti?' · '+siblings.length+' EXITS':''}`;
+  document.getElementById('detailTicker').textContent=`${t.ticker||'MANUAL'} · ${escapeHtml(t.exchange)} · ${escapeHtml(t.type)}${isMulti?' · '+siblings.length+' EXITS':''}`;
   document.getElementById('detailPnlBadge').textContent=(pnl>=0?'+':'')+fmtINR(pnl);
   document.getElementById('detailPnlBadge').style.color=pnl>=0?'var(--green)':'var(--red)';
 
   let tags='';
-  if(t.setupType)tags+=`<span class="badge badge-tag">${t.setupType}</span>`;
-  if(t.marketContext)tags+=`<span class="badge badge-tag">${t.marketContext}</span>`;
-  if(t.execution)tags+=`<span class="badge badge-tag">${t.execution}</span>`;
-  if(t.emotion)tags+=`<span class="badge ${t.emotion==='FOMO'||t.emotion==='Revenge Trading'?'badge-risk':'badge-live'}">${t.emotion}</span>`;
+  if(t.setupType)tags+=`<span class="badge badge-tag">${escapeHtml(t.setupType)}</span>`;
+  if(t.marketContext)tags+=`<span class="badge badge-tag">${escapeHtml(t.marketContext)}</span>`;
+  if(t.execution)tags+=`<span class="badge badge-tag">${escapeHtml(t.execution)}</span>`;
+  if(t.emotion)tags+=`<span class="badge ${t.emotion==='FOMO'||t.emotion==='Revenge Trading'?'badge-risk':'badge-live'}">${escapeHtml(t.emotion)}</span>`;
   tags+=`<span class="badge" style="background:rgba(255,255,255,0.05);color:var(--text2);border-color:rgba(255,255,255,0.12);">AI Score: ${grade} (${score})</span>`;
   if(taxType)tags+=`<span class="badge ${taxType==='LTCG'?'badge-ltcg':'badge-stcg'}">${taxType} · STT -${fmtINR(totalSTT)}</span>`;
   if(isMulti)tags+=`<span class="badge" style="background:rgba(255,255,255,0.06);color:var(--text2);border-color:rgba(255,255,255,0.12);">${siblings.length} PARTIAL EXITS</span>`;
@@ -1524,7 +1427,7 @@ function openDetail(id){
         const xPnl=exitPnlVal(x);
         const xPct=pct(x.entry,x.exitPrice||x.cmp);
         return`<div style="background:var(--bg3);border:1px solid ${xPnl>=0?'rgba(0,229,160,0.2)':'rgba(255,77,106,0.2)'};border-radius:8px;padding:10px;">
-          <div style="font-family:var(--mono);font-size:8px;color:var(--text3);margin-bottom:4px;">EXIT ${i+1} · ${x.exitDate}</div>
+          <div style="font-family:var(--mono);font-size:8px;color:var(--text3);margin-bottom:4px;">EXIT ${i+1} · ${escapeHtml(x.exitDate)}</div>
           <div style="font-family:var(--mono);font-size:13px;font-weight:700;color:${xPnl>=0?'var(--green)':'var(--red)'};">₹${(x.exitPrice||x.cmp).toFixed(2)}</div>
           <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:3px;">${x.qty} shares</div>
           <div style="font-family:var(--mono);font-size:10px;color:${xPnl>=0?'var(--green)':'var(--red)'};margin-top:2px;">${xPnl>=0?'+':''}${fmtINR(xPnl)} (${fmtPct(xPct)})</div>
@@ -1541,13 +1444,13 @@ function openDetail(id){
   document.getElementById('btnUpdateCmp').style.display=isActive?'flex':'none';
 
   const chartWrap=document.getElementById('detailChart');
-  chartWrap.innerHTML='<div id="detailChartInner" style="width:100%;height:320px;"></div>';
+  chartWrap.innerHTML='<div id="detailChartInner" style="width:100%;min-height:420px;"></div>';
   if(chartInstances['detailChartInner']){try{chartInstances['detailChartInner'].destroy();}catch(e){}}
   delete chartInstances['detailChartInner'];
   document.getElementById('detailOverlay').classList.add('open');
   // Pass allExits so chart can draw all exit arrows
   const tradeForChart={...t,allExits:allExits.length?allExits:undefined};
-  setTimeout(()=>drawCandleChart('detailChartInner',tradeForChart,true),80);
+  drawCandleChart('detailChartInner',tradeForChart,true);
 }
 let visibleOrder=[];
 function groupKeyOf(t){return `${(t.ticker||t.name).toUpperCase().trim()}_${t.date}`;}
@@ -1587,7 +1490,7 @@ function deleteFromDetail(){
 }
 function partialExitFromDetail(){
   if(!detailId)return;const t=trades.find(x=>x.id===detailId);if(!t||t.status==='closed')return;
-  const qtyStr=prompt(`Partial exit from ${t.name}\nCurrent qty: ${t.qty}\n\nHow many shares to exit?`);if(!qtyStr)return;
+  const qtyStr=prompt(`Partial exit from ${escapeHtml(t.name)}\nCurrent qty: ${t.qty}\n\nHow many shares to exit?`);if(!qtyStr)return;
   const exitQty=parseFloat(qtyStr);if(isNaN(exitQty)||exitQty<=0||exitQty>=t.qty){showToast('Invalid quantity','error');return;}
   const eStr=prompt(`Exit price? (blank = use CMP ₹${t.cmp})`);const ePrice=parseFloat(eStr)||t.cmp;
   const closed={...t,id:Math.max(...trades.map(x=>x.id||0),0)+1,qty:exitQty,status:'closed',exitDate:new Date().toISOString().split('T')[0],exitPrice:ePrice,notes:`Partial exit (${exitQty} shares)\n`+(t.notes||'')};
@@ -1597,7 +1500,7 @@ function partialExitFromDetail(){
 }
 function closeTradeFromDetail(){
   if(!detailId)return;const t=trades.find(x=>x.id===detailId);if(!t||t.status==='closed')return;
-  const eStr=prompt(`Close "${t.name}"\n\nEnter exit price (blank = CMP ₹${t.cmp}):`);if(eStr===null)return;
+  const eStr=prompt(`Close "${escapeHtml(t.name)}"\n\nEnter exit price (blank = CMP ₹${t.cmp}):`);if(eStr===null)return;
   const ePrice=parseFloat(eStr)||t.cmp;
   Object.values(chartInstances).forEach(c=>{try{c.destroy();}catch(e){}});chartInstances={};
   t.status='closed';t.exitDate=new Date().toISOString().split('T')[0];t.exitPrice=ePrice;
@@ -1644,7 +1547,7 @@ function saveTrade(){
   const status=document.getElementById('fStatus').value;
   const exitPrice=parseFloat(document.getElementById('fExitPrice').value)||null;
   if(status==='closed'&&exitPrice&&isNaN(cmp))cmp=exitPrice;
-  if(!name||isNaN(entry)||isNaN(qty)||isNaN(cmp)){showToast('Fill in Name, Entry, Qty, and CMP','error');return;}
+  if(!name||!Number.isFinite(entry)||entry<=0||!Number.isFinite(qty)||qty<=0||!Number.isFinite(cmp)||cmp<=0){showToast('Fill in Name, Entry, Qty, and CMP','error');return;}
   const trade={name,entry,qty,cmp,
     ticker:(document.getElementById('fTicker').value.trim().toUpperCase())||'',
     sl:parseFloat(document.getElementById('fSL').value)||null,target:parseFloat(document.getElementById('fTarget').value)||null,
@@ -1656,7 +1559,7 @@ function saveTrade(){
   if(editingId){const t=trades.find(x=>x.id===editingId);if(t)Object.assign(t,trade);}
   else{trade.id=Math.max(...trades.map(t=>t.id||0),0)+1;trades.push(trade);}
   save();closeModal();renderSummary();renderCards();showToast(editingId?'Trade updated ✓':'Trade logged ✓','success');
-  if(trade.ticker)setTimeout(()=>fetchAllPrices(),500);
+  
 }
 function closeModal(){document.getElementById('tradeOverlay').classList.remove('open');editingId=null;}
 function closeModalBackdrop(e){if(e.target.id==='tradeOverlay')closeModal();}
@@ -1830,6 +1733,7 @@ function exportCSV(){
   const csv=[header,...rows].map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`nexus_trade_${new Date().toISOString().split('T')[0]}.csv`;a.click();showToast('Export complete ✓','success');
 }
+function splitCSVRecords(text){const out=[];let cur='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){cur+=c;if(quoted&&text[i+1]==='"'){cur+='"';i++;}else quoted=!quoted;}else if(c==='\n'&&!quoted){out.push(cur.replace(/\r$/,''));cur='';}else cur+=c;}if(cur)out.push(cur);return out;}
 function parseCSVLine(line){
   const r=[];let cur='',inQ=false;
   for(let i=0;i<line.length;i++){if(line[i]==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(line[i]===','&&!inQ){r.push(cur);cur='';}else cur+=line[i];}r.push(cur);return r;
@@ -1838,7 +1742,7 @@ function handleCSVImport(e){
   const file=e.target.files[0];if(!file)return;
   const reader=new FileReader();
   reader.onload=function(evt){
-    const lines=evt.target.result.split(/\r?\n/);if(lines.length<=1){showToast('CSV is empty','error');return;}
+    const lines=splitCSVRecords(evt.target.result.replace(/^\uFEFF/,''));if(lines.length<=1){showToast('CSV is empty','error');return;}
     const header=parseCSVLine(lines[0]),getV=(row,col)=>{const i=header.indexOf(col);return i!==-1?row[i]:'';};
     const newTrades=[];let maxId=0;
     for(let i=1;i<lines.length;i++){if(!lines[i].trim())continue;const row=parseCSVLine(lines[i]);const entry=parseFloat(getV(row,'Entry')),qty=parseFloat(getV(row,'Qty'));if(isNaN(entry)||isNaN(qty))continue;maxId++;
@@ -1853,14 +1757,14 @@ function handleCSVImport(e){
         trades=newTrades;
       }else{
         // Merge: skip trades that share same ticker+date combo
-        const existingKeys=new Set(trades.map(t=>`${t.ticker}_${t.date}`));
-        const toAdd=newTrades.filter(t=>!existingKeys.has(`${t.ticker}_${t.date}`));
+        const key=t=>JSON.stringify([t.ticker,t.date,t.status,t.entry,t.qty,t.exitDate||"",t.exitPrice||null]);
+        const existingKeys=new Map();trades.forEach(t=>existingKeys.set(key(t),(existingKeys.get(key(t))||0)+1));const toAdd=newTrades.filter(t=>{const k=key(t),n=existingKeys.get(k)||0;if(n){existingKeys.set(k,n-1);return false;}return true;});
         const maxId=Math.max(...trades.map(t=>t.id||0),0);
         toAdd.forEach((t,i)=>t.id=maxId+i+1);
         trades=[...trades,...toAdd];
         showToast(`Merged: added ${toAdd.length} new, kept ${trades.length-toAdd.length} existing`,'success');
       }
-      save();renderSummary();renderCards();if(replace)showToast(`Imported ${newTrades.length} trades ✓`,'success');fetchAllPrices();}
+      save();renderSummary();renderCards();if(replace)showToast(`Imported ${newTrades.length} trades ✓`,'success');}
   };reader.readAsText(file);e.target.value='';
 }
 
@@ -2103,8 +2007,8 @@ function uiRenderPreview(brokerName){
   document.getElementById('ui-preview-body').innerHTML=uiAllPositions.slice(0,50).map(t=>{
     const pnl=t.status==='closed'&&t.exitPrice?(t.exitPrice-t.entry)*t.qty:null;
     return`<tr style="border-bottom:1px solid var(--border);">
-      <td style="padding:7px 10px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text);">${t.ticker}</td>
-      <td style="padding:7px 10px;font-family:var(--mono);font-size:10px;color:var(--text2);">${t.date}</td>
+      <td style="padding:7px 10px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text);">${escapeHtml(t.ticker)}</td>
+      <td style="padding:7px 10px;font-family:var(--mono);font-size:10px;color:var(--text2);">${escapeHtml(t.date)}</td>
       <td style="padding:7px 10px;font-family:var(--mono);font-size:10px;color:var(--text3);">${t.exitDate||'—'}</td>
       <td style="padding:7px 10px;font-family:var(--mono);font-size:11px;">${t.qty}</td>
       <td style="padding:7px 10px;font-family:var(--mono);font-size:11px;">₹${t.entry.toFixed(2)}</td>
@@ -2181,23 +2085,10 @@ function saveSettings(){
   closeSettings();showToast(url?'Worker saved ✓ — fetching prices…':'Worker cleared','success');
   fetchAllPrices();
 }
-async function testWorkerUrl(){
-  const out=document.getElementById('setWorkerResult');
-  const url=document.getElementById('setWorkerUrl').value.trim().replace(/\/+$/,'');
-  if(!url){out.textContent='Enter the Worker URL first.';out.style.color='var(--amber)';return;}
-  out.textContent='Testing…';out.style.color='var(--amber)';
-  try{
-    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),9000);
-    const res=await fetch(`${url}?symbol=RELIANCE.NS&range=5d`,{signal:ctrl.signal});clearTimeout(timer);
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const d=await res.json();const m=d&&d.chart&&d.chart.result&&d.chart.result[0]&&d.chart.result[0].meta;
-    if(!m)throw new Error('Unexpected response');
-    out.textContent=`✓ Working — RELIANCE.NS ₹${m.regularMarketPrice}`;out.style.color='var(--green)';
-  }catch(e){out.textContent='✗ Failed: '+e.message+' — check the URL and that the Worker is deployed.';out.style.color='var(--red)';}
-}
+async function testWorkerUrl(){return testWorkerUrlV2();}
 function updateCmpFromDetail(){
   const t=trades.find(x=>x.id===detailId);if(!t||t.status!=='active')return;
-  const v=prompt(`Current price for ${t.name}?`,t.cmp);if(v===null)return;
+  const v=prompt(`Current price for ${escapeHtml(t.name)}?`,t.cmp);if(v===null)return;
   const p=parseFloat(v);if(isNaN(p)||p<=0){showToast('Invalid price','error');return;}
   t.cmp=+p.toFixed(2);save();renderSummary();renderCards();openDetail(t.id);showToast('CMP updated ✓','success');
 }
@@ -2269,7 +2160,7 @@ function renderAnEquity(){
     <div class="an-stat"><div class="an-stat-label">Max Drawdown</div><div class="an-stat-val r">-${fmtINR(maxDd)}</div></div>`;
   const up=eq>=0;
   const opts={series:[{name:'Cumulative P&L',data:series}],chart:{type:'area',height:248,background:'transparent',foreColor:'#909090',toolbar:{show:false},animations:{enabled:false}},colors:[up?'#00e5a0':'#ff4d6a'],fill:{type:'gradient',gradient:{shadeIntensity:1,opacityFrom:0.28,opacityTo:0.02,stops:[0,100]}},stroke:{curve:'straight',width:2},xaxis:{type:'datetime',labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'}},axisBorder:{show:false},axisTicks:{show:false},tooltip:{enabled:false}},yaxis:{labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'},formatter:v=>'₹'+v.toFixed(0)}},grid:{borderColor:'rgba(255,255,255,0.04)',strokeDashArray:4},tooltip:{theme:'dark',x:{format:'dd MMM yy'},y:{formatter:v=>'₹'+v.toFixed(2)}}};
-  anChartInstances['equity']=new ApexCharts(document.getElementById('anEquityChart'),opts);
+  anChartInstances['equity']=new LocalAnalyticsChart(document.getElementById('anEquityChart'),opts);
   anChartInstances['equity'].render();
 }
 
@@ -2297,7 +2188,7 @@ function renderAnMFE(){
       const barW=Math.min(Math.abs(exitPct)/Math.max(Math.abs(mfePct),0.01)*100,100);
       const color=captured>=0.8?'var(--green)':captured>=0.5?'var(--amber)':'var(--red)';
       mfeBars+=`<div class="mfe-bar-row">
-        <div class="mfe-bar-name" title="${t.name}">${t.name.substring(0,14)}</div>
+        <div class="mfe-bar-name" title="${escapeHtml(t.name)}">${t.name.substring(0,14)}</div>
         <div class="mfe-bar-track">
           <div class="mfe-bar-max" style="width:100%;background:var(--green);left:0;"></div>
           <div class="mfe-bar-entry" style="width:${barW}%;background:${color};left:0;"></div>
@@ -2308,7 +2199,7 @@ function renderAnMFE(){
     if(maePct!==null){
       const aeColor=maePct>5?'var(--red)':maePct>2?'var(--amber)':'var(--green)';
       maeBars+=`<div class="mfe-bar-row">
-        <div class="mfe-bar-name" title="${t.name}">${t.name.substring(0,14)}</div>
+        <div class="mfe-bar-name" title="${escapeHtml(t.name)}">${t.name.substring(0,14)}</div>
         <div class="mfe-bar-track">
           <div class="mfe-bar-entry" style="width:${Math.min(maePct/10*100,100)}%;background:${aeColor};left:0;"></div>
         </div>
@@ -2360,7 +2251,7 @@ function renderAnRMult(){
     <div class="an-stat"><div class="an-stat-label">Worst Trade</div><div class="an-stat-val r">${minR}R</div></div>`;
   const colors=bucketArr.map((_,i)=>i<3?'#ff4d6a':i===3?'#909090':'#00e5a0');
   const opts={series:[{name:'Trades',data:bucketArr}],chart:{type:'bar',height:248,background:'transparent',foreColor:'#909090',toolbar:{show:false},animations:{enabled:false}},colors,plotOptions:{bar:{distributed:true,borderRadius:4,columnWidth:'55%'}},dataLabels:{enabled:true,style:{fontFamily:'Space Mono',fontSize:'10px',fontWeight:'700'},formatter:v=>v||''},xaxis:{categories:labels,labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'}}},yaxis:{labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'}},title:{text:'# Trades',style:{color:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'}}},grid:{borderColor:'rgba(255,255,255,0.04)',strokeDashArray:4},legend:{show:false},tooltip:{theme:'dark',y:{formatter:v=>v+' trade'+(v!==1?'s':'')}}};
-  anChartInstances['rmult']=new ApexCharts(document.getElementById('anRChart'),opts);
+  anChartInstances['rmult']=new LocalAnalyticsChart(document.getElementById('anRChart'),opts);
   anChartInstances['rmult'].render();
 }
 
@@ -2393,7 +2284,7 @@ function renderAnDOW(){
   const tradingDays=DAYS.slice(1,6); // Mon–Fri
   const tradingData=dayData.slice(1,6);
   const opts={series:[{name:'Total P&L',data:tradingData.map(d=>+d.pnl.toFixed(2))}],chart:{type:'bar',height:212,background:'transparent',foreColor:'#909090',toolbar:{show:false},animations:{enabled:false}},colors:tradingData.map(d=>d.pnl>=0?'#00e5a0':'#ff4d6a'),plotOptions:{bar:{distributed:true,borderRadius:4,columnWidth:'50%'}},dataLabels:{enabled:false},xaxis:{categories:tradingDays,labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'}}},yaxis:{labels:{style:{colors:'var(--text3)',fontFamily:'Space Mono',fontSize:'9px'},formatter:v=>fmtINR(v)}},grid:{borderColor:'rgba(255,255,255,0.04)',strokeDashArray:4},legend:{show:false},tooltip:{theme:'dark',y:{formatter:v=>(v>=0?'+':'')+fmtINR(v)}}};
-  anChartInstances['dow']=new ApexCharts(document.getElementById('anDOWChart'),opts);
+  anChartInstances['dow']=new LocalAnalyticsChart(document.getElementById('anDOWChart'),opts);
   anChartInstances['dow'].render();
 }
 
@@ -2407,24 +2298,24 @@ function renderAnEE(){
     document.getElementById('anEEStats').innerHTML='';
     return;
   }
-  let entryBars='',exitBars='',totalEE=0,totalXE=0,count=0;
+  let entryBars='',exitBars='',totalEE=0,totalXE=0,count=0,exitCount=0;
   closed.forEach(t=>{
-    const entryCandle=t.dailyData.find(d=>d.time===t.date)||t.dailyData.reduce((best,d)=>Math.abs(new Date(d.time)-new Date(t.date))<Math.abs(new Date(best.time)-new Date(t.date))?d:best,t.dailyData[0]);
-    const exitCandle=t.exitDate?(t.dailyData.find(d=>d.time===t.exitDate)||t.dailyData.reduce((best,d)=>Math.abs(new Date(d.time)-new Date(t.exitDate))<Math.abs(new Date(best.time)-new Date(t.exitDate))?d:best,t.dailyData[0])):null;
+    const entryCandle=t.dailyData.find(d=>d.time===t.date);
+    const exitCandle=t.exitDate?(t.dailyData.find(d=>d.time===t.exitDate)):null;
     if(!entryCandle)return;
     const range=entryCandle.high-entryCandle.low;
     if(range<=0)return;
     // Entry efficiency: 100% = entered at the low (perfect for a long)
     const entryEff=Math.max(0,Math.min(100,((entryCandle.high-t.entry)/range)*100));
     const exitEff=exitCandle?Math.max(0,Math.min(100,(((t.exitPrice||t.cmp)-exitCandle.low)/(exitCandle.high-exitCandle.low||1))*100)):null;
-    totalEE+=entryEff;if(exitEff!==null)totalXE+=exitEff;count++;
+    totalEE+=entryEff;if(exitEff!==null){totalXE+=exitEff;exitCount++;}count++;
     const eColor=entryEff>=70?'var(--green)':entryEff>=40?'var(--amber)':'var(--red)';
     const xColor=exitEff===null?'var(--text3)':exitEff>=70?'var(--green)':exitEff>=40?'var(--amber)':'var(--red)';
-    entryBars+=`<div class="ee-bar-row"><div class="ee-bar-label" title="${t.name}">${t.name.substring(0,12)}</div><div class="ee-bar-track"><div class="ee-bar-fill" style="width:${entryEff.toFixed(0)}%;background:${eColor};"></div></div><div class="ee-bar-pct" style="color:${eColor};">${entryEff.toFixed(0)}%</div></div>`;
-    exitBars+=`<div class="ee-bar-row"><div class="ee-bar-label" title="${t.name}">${t.name.substring(0,12)}</div><div class="ee-bar-track"><div class="ee-bar-fill" style="width:${(exitEff||0).toFixed(0)}%;background:${xColor};"></div></div><div class="ee-bar-pct" style="color:${xColor};">${exitEff!==null?exitEff.toFixed(0)+'%':'—'}</div></div>`;
+    entryBars+=`<div class="ee-bar-row"><div class="ee-bar-label" title="${escapeHtml(t.name)}">${t.name.substring(0,12)}</div><div class="ee-bar-track"><div class="ee-bar-fill" style="width:${entryEff.toFixed(0)}%;background:${eColor};"></div></div><div class="ee-bar-pct" style="color:${eColor};">${entryEff.toFixed(0)}%</div></div>`;
+    exitBars+=`<div class="ee-bar-row"><div class="ee-bar-label" title="${escapeHtml(t.name)}">${t.name.substring(0,12)}</div><div class="ee-bar-track"><div class="ee-bar-fill" style="width:${(exitEff||0).toFixed(0)}%;background:${xColor};"></div></div><div class="ee-bar-pct" style="color:${xColor};">${exitEff!==null?exitEff.toFixed(0)+'%':'—'}</div></div>`;
   });
   const avgEE=count?(totalEE/count).toFixed(1):0;
-  const avgXE=count?(totalXE/count).toFixed(1):0;
+  const avgXE=exitCount?(totalXE/exitCount).toFixed(1):0;
   document.getElementById('anEntryEff').innerHTML=entryBars||emptyMsg('No OHLC data.');
   document.getElementById('anExitEff').innerHTML=exitBars||emptyMsg('No exit candle data.');
   document.getElementById('anEEStats').innerHTML=`
@@ -2477,11 +2368,11 @@ function renderAnDD(){
     legend:{show:true,fontFamily:'Space Mono',fontSize:'9px',labels:{colors:'var(--text2)'}},
     tooltip:{theme:'dark',x:{format:'dd MMM yy'}}
   };
-  anChartInstances['dd']=new ApexCharts(document.getElementById('anDDChart'),opts);
+  anChartInstances['dd']=new LocalAnalyticsChart(document.getElementById('anDDChart'),opts);
   anChartInstances['dd'].render();
 }
 
-/* ── 7. ALPHA vs SMALLCAP ── */
+/* ── 7. ALPHA BENCHMARK ── */
 let alphaIndexData=null; // cached {ticker, dailyData}
 
 function initAlphaTab(){
@@ -2628,12 +2519,12 @@ function renderAlphaChart(){
   const alphaColor=alpha>=0?'var(--green)':'var(--red)';
   document.getElementById('anAlphaStats').innerHTML=`
     <div class="an-stat" style="border-color:${alpha>=0?'rgba(0,229,160,0.35)':'rgba(255,77,106,0.35)'};background:${alpha>=0?'rgba(0,229,160,0.06)':'rgba(255,77,106,0.06)'};">
-      <div class="an-stat-label">Portfolio Alpha</div>
+      <div class="an-stat-label">Return Difference</div>
       <div class="an-stat-val" style="color:${alphaColor};font-size:22px;">${alpha>=0?'+':''}${alpha.toFixed(2)}%</div>
       <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:4px;">vs ${alphaIndexData.name}</div>
     </div>
     <div class="an-stat">
-      <div class="an-stat-label">Your Return (TWR)</div>
+      <div class="an-stat-label">Your Return (capital-weighted)</div>
       <div class="an-stat-val" style="color:${pfReturn>=0?'var(--green)':'var(--red)'};">${pfReturn>=0?'+':''}${pfReturn.toFixed(2)}%</div>
       <div style="font-family:var(--mono);font-size:9px;color:var(--text3);margin-top:4px;">weighted across all ${allTrades.length} positions</div>
     </div>
@@ -2653,7 +2544,7 @@ function renderAlphaChart(){
   chartEl.innerHTML='';
   if(!hasDailyData){
     chartEl.innerHTML+=`<div style="font-family:var(--mono);font-size:9px;color:var(--amber);padding:6px 10px;background:rgba(255,179,64,0.06);border:1px solid rgba(255,179,64,0.2);border-radius:6px;margin-bottom:8px;">
-      ⚠ Portfolio line = straight TWR (no daily OHLC). Hit <strong>Fetch</strong> on main screen for real daily curve.</div>`;
+      ⚠ Portfolio line = estimated endpoint comparison (no daily OHLC). Hit <strong>Fetch</strong> on main screen for real daily curve.</div>`;
   }
   if(pfSeries.length>1){
     const chartOpts={
@@ -2676,7 +2567,7 @@ function renderAlphaChart(){
       }}},
       annotations:{yaxis:[{y:100,borderColor:'rgba(255,255,255,0.1)',strokeDashArray:3,borderWidth:1,label:{text:'Baseline',position:'right',style:{background:'transparent',color:'var(--text3)',fontSize:'8px',fontFamily:'Space Mono'}}}]}
     };
-    anChartInstances['alpha']=new ApexCharts(chartEl,chartOpts);
+    anChartInstances['alpha']=new LocalAnalyticsChart(chartEl,chartOpts);
     anChartInstances['alpha'].render();
   }
 
@@ -2709,22 +2600,22 @@ function emptyMsg(msg='No closed trades yet.'){
 function toggleTheme(checkbox){
   if(checkbox.checked){
     document.documentElement.classList.add('light');
-    localStorage.setItem('bc_theme','light');
+    try{localStorage.setItem('bc_theme','light');}catch(e){}
     updateApexTheme('light');
   } else {
     document.documentElement.classList.remove('light');
-    localStorage.setItem('bc_theme','dark');
+    try{localStorage.setItem('bc_theme','dark');}catch(e){}
     updateApexTheme('dark');
   }
 }
 function updateApexTheme(mode){
   // Re-render any open charts with new theme
   const textColor=mode==='light'?'#8a97c2':'var(--text3)';
-  Object.values(chartInstances).forEach(c=>{try{c.updateOptions({theme:{mode},xaxis:{labels:{style:{colors:textColor}}},yaxis:{labels:{style:{colors:textColor}}}});}catch(e){}});
+  renderCards();if(detailId!==null)openDetail(detailId);
   Object.values(anChartInstances).forEach(c=>{try{c.updateOptions({theme:{mode},xaxis:{labels:{style:{colors:textColor}}},yaxis:{labels:{style:{colors:textColor}}}});}catch(e){}});
 }
 (function initTheme(){
-  const saved=localStorage.getItem('bc_theme');
+  let saved;try{saved=localStorage.getItem('bc_theme');}catch(e){}
   if(saved==='light'){
     document.documentElement.classList.add('light');
     const toggle=document.getElementById('themeToggle');
@@ -2734,50 +2625,9 @@ function updateApexTheme(mode){
 
 // ── BOOT ──
 (function boot(){
-  const statusEl=document.getElementById('liveStatus');
-  const dotEl=document.getElementById('statusDot');
-
-  // 1. Test localStorage is actually available and writable
-  try{
-    localStorage.setItem('_bc_test','1');
-    if(localStorage.getItem('_bc_test')!=='1')throw new Error('read-back failed');
-    localStorage.removeItem('_bc_test');
-  }catch(e){
-    dotEl.className='status-dot error';
-    statusEl.textContent='🚫 localStorage unavailable (private/incognito mode?) — data will NOT persist across refreshes.';
-    statusEl.style.color='var(--red)';
-    load();renderSummary();renderCards();
-  uiInitEvents();
-    return;
-  }
-
-  // 2. Load trades
-  load();
-  renderSummary();
-  renderCards();
-  uiInitEvents();
-
-  // 3. Show storage status
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(!raw||raw==='null'){
-      dotEl.className='status-dot error';
-      statusEl.textContent='⚠ No saved data found — your trades are not persisting. Try: Settings → Clear site data, then re-import your CSV.';
-    }else{
-      const d=JSON.parse(raw);
-      const count=(d.trades||[]).length;
-      const when=d.savedAt?new Date(d.savedAt).toLocaleString('en-IN'):'unknown time';
-      dotEl.className='status-dot';
-      statusEl.textContent=`✓ ${count} trade${count!==1?'s':''} loaded from storage · last saved ${when} · fetch live prices to update charts`;
-    }
-  }catch(e){
-    statusEl.textContent='Ready — fetch live prices or add a trade to get started.';
-  }
-
-  // 4. Auto-refresh every 5 min silently, fetch immediately on load
-  clearInterval(autoRefreshTimer);
-  autoRefreshTimer=setInterval(()=>fetchAllPrices(),300000);
-  fetchAllPrices();
+ const statusEl=document.getElementById('liveStatus'),dotEl=document.getElementById('statusDot');
+ load();renderSummary();renderCards();uiInitEvents();
+ try{localStorage.setItem('_bc_test','1');localStorage.removeItem('_bc_test');statusEl.textContent=storageRecovery?'Saved data unreadable · restore backup; original storage retained':`${trades.length} trades loaded · local charts ready · refresh prices on demand`;dotEl.className='status-dot'+(storageRecovery?' error':'');}catch(e){statusEl.textContent='Storage unavailable · export full JSON before closing';dotEl.className='status-dot error';}
 })();
 
 </script>
