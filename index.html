@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>BREAKOUTCHARTS — Trading Journal · V2</title>
+<title>BREAKOUTCHARTS — Trading Journal · V2.1</title>
 
 
 
@@ -701,7 +701,7 @@ html.light{--text3:#63718c;--topbar-bg:#fff}.topbar{height:auto;min-height:64px;
       </div>
       <div style="flex:1;">
         <div style="font-size:15px;font-weight:600;color:var(--text);">Universal CSV Importer</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px;">Upload any broker's CSV — AI maps columns automatically</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px;">Journal backup or cash-equity tradebook · local column detection</div>
       </div>
       <button class="modal-close" onclick="closeUniversalImport()" style="font-size:20px;border:none;background:none;color:var(--text3);cursor:pointer;">✕</button>
     </div>
@@ -764,7 +764,7 @@ html.light{--text3:#63718c;--topbar-bg:#fff}.topbar{height:auto;min-height:64px;
           <button class="btn" onclick="closeUniversalImport()">Cancel</button>
           <button class="btn btn-primary" id="ui-analyze-btn" onclick="uiStartAnalysis()" disabled>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            Analyse with AI
+            Preview CSV
           </button>
         </div>
       </div>
@@ -815,9 +815,9 @@ html.light{--text3:#63718c;--topbar-bg:#fff}.topbar{height:auto;min-height:64px;
           </table>
         </div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
-          <button class="btn" onclick="uiGoToMapping()">← Edit Mapping</button>
-          <button class="btn btn-primary" onclick="uiDoImport()" style="background:var(--green);border-color:var(--green);color:#000;">
-            ✓ Import <span id="ui-import-count">0</span> Trades into Journal
+          <button class="btn" onclick="uiGoToMapping()">← Back</button>
+          <button class="btn btn-red" id="csvReplace" onclick="uiDoImport(true)">Replace journal</button><button class="btn btn-primary" id="csvCommit" onclick="uiDoImport()" style="background:var(--green);border-color:var(--green);color:#000;">
+            Merge <span id="ui-import-count">0</span> records
           </button>
         </div>
       </div>
@@ -1198,7 +1198,7 @@ function S(tag,attrs={},txt){const e=document.createElementNS(svgNS,tag);for(con
 function cssVar(k){return getComputedStyle(document.documentElement).getPropertyValue(k).trim();}
 function validCandles(rows){const m=new Map();for(const d of Array.isArray(rows)?rows:[]){if(!d||typeof d.time!=='string')continue;const time=d.time.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(time)||!Number.isFinite(Date.parse(time)))continue;const a=[d.open,d.high,d.low,d.close];if(a.some(v=>v===null||v===''||!Number.isFinite(Number(v))||Number(v)<=0))continue;const [open,high,low,close]=a.map(Number);if(high<Math.max(open,close)||low>Math.min(open,close)||high<low)continue;m.set(time,{time,open,high,low,close,volume:Math.max(0,Number(d.volume)||0)});}return [...m.values()].sort((a,b)=>a.time.localeCompare(b.time));}
 function combineCandles(a,b){return validCandles([...(a||[]),...(b||[])]);}
-function chartTicker(t){let s=(t.ticker||'').trim().toUpperCase();if(!s)return '';if(s.includes(':')){const [ex,sym]=s.split(':');s=sym+(ex==='BSE'?'.BO':'.NS');}if(!s.includes('.')&&!s.startsWith('^')&&!s.includes('='))s+=t.exchange==='BSE'?'.BO':'.NS';return s;}
+function chartTicker(t){let s=(t.ticker||'').trim().toUpperCase();if(!s)return '';if(s.includes(':')){const [ex,sym]=s.split(':');s=sym+(ex.startsWith('BSE')?'.BO':'.NS');}if(!s.includes('.')&&!s.startsWith('^')&&!s.includes('='))s+=t.exchange==='BSE'?'.BO':'.NS';return s;}
 function tvSymbol(t){const s=chartTicker(t);if(!s||!/^[A-Z0-9&_.-]+\.(NS|BO)$/.test(s))return '';return (s.endsWith('.BO')?'BSE:':'NSE:')+s.slice(0,-3);}
 function tvUrl(t){const s=tvSymbol(t);return s?'https://www.tradingview.com/chart/?symbol='+encodeURIComponent(s):'https://www.tradingview.com/chart/';}
 function svgText(svg,x,y,text,extra={}){svg.append(S('text',{x,y,fill:'var(--text2)','font-size':10,'font-family':'ui-monospace,monospace',...extra},text));}
@@ -1738,159 +1738,33 @@ function parseCSVLine(line){
   const r=[];let cur='',inQ=false;
   for(let i=0;i<line.length;i++){if(line[i]==='"'){if(inQ&&line[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}else if(line[i]===','&&!inQ){r.push(cur);cur='';}else cur+=line[i];}r.push(cur);return r;
 }
-function handleCSVImport(e){
-  const file=e.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=function(evt){
-    const lines=splitCSVRecords(evt.target.result.replace(/^\uFEFF/,''));if(lines.length<=1){showToast('CSV is empty','error');return;}
-    const header=parseCSVLine(lines[0]),getV=(row,col)=>{const i=header.indexOf(col);return i!==-1?row[i]:'';};
-    const newTrades=[];let maxId=0;
-    for(let i=1;i<lines.length;i++){if(!lines[i].trim())continue;const row=parseCSVLine(lines[i]);const entry=parseFloat(getV(row,'Entry')),qty=parseFloat(getV(row,'Qty'));if(isNaN(entry)||isNaN(qty))continue;maxId++;
-      newTrades.push({id:maxId,name:getV(row,'Name'),ticker:getV(row,'Ticker').toUpperCase(),exchange:getV(row,'Exchange')||'NSE',type:getV(row,'Type')||'Equity',entry,qty,sl:parseFloat(getV(row,'SL'))||null,target:parseFloat(getV(row,'Target'))||null,cmp:parseFloat(getV(row,'CMP'))||entry,exitPrice:parseFloat(getV(row,'ExitPrice'))||null,status:getV(row,'Status').toLowerCase()==='closed'?'closed':'active',date:getV(row,'EntryDate')||new Date().toISOString().split('T')[0],exitDate:getV(row,'ExitDate')||'',setupType:getV(row,'SetupType')||'',marketContext:getV(row,'MarketContext')||'',execution:getV(row,'Execution')||'',emotion:getV(row,'Emotion')||'',notes:getV(row,'Notes')||'',dailyData:[]});}
-    if(!newTrades.length){showToast('No valid data found in CSV','error');return;}
-    // Ask: merge or replace
-    const choice=confirm(`Import ${newTrades.length} trades?\n\nOK = MERGE with existing ${trades.length} trades\nCancel = Replace all existing trades`);
-    const replace=!choice&&confirm('Replace ALL existing trades with imported data?');
-    if(choice||replace){
-      Object.values(chartInstances).forEach(c=>{try{c.destroy();}catch(e){}});chartInstances={};
-      if(replace){
-        trades=newTrades;
-      }else{
-        // Merge: skip trades that share same ticker+date combo
-        const key=t=>JSON.stringify([t.ticker,t.date,t.status,t.entry,t.qty,t.exitDate||"",t.exitPrice||null]);
-        const existingKeys=new Map();trades.forEach(t=>existingKeys.set(key(t),(existingKeys.get(key(t))||0)+1));const toAdd=newTrades.filter(t=>{const k=key(t),n=existingKeys.get(k)||0;if(n){existingKeys.set(k,n-1);return false;}return true;});
-        const maxId=Math.max(...trades.map(t=>t.id||0),0);
-        toAdd.forEach((t,i)=>t.id=maxId+i+1);
-        trades=[...trades,...toAdd];
-        showToast(`Merged: added ${toAdd.length} new, kept ${trades.length-toAdd.length} existing`,'success');
-      }
-      save();renderSummary();renderCards();if(replace)showToast(`Imported ${newTrades.length} trades ✓`,'success');}
-  };reader.readAsText(file);e.target.value='';
+// Unified offline CSV importer: journal backups and long-only cash equity tradebooks.
+const csvAliases={symbol:['symbol','ticker','tradingsymbol','stocksymbol','scrip','scripname','scriptname','instrument','instrumentname','stock','stockname','security','securityname','scripcode'],date:['tradedate','date','orderdate','transactiondate','txndate','executiontime','tradeexecutiontime','ordertime','tradetime','entrydate','datetime'],side:['tradetype','buysell','bs','side','type','ordertype','transactiontype','action','buysellindicator'],qty:['quantity','qty','netqty','tradedqty','tradedquantity','filledquantity','filledqty','executedquantity'],price:['price','tradeprice','avgprice','averageprice','netrate','rate','executionprice','execrate','trade rate','fillprice'],exchange:['exchange','exch'],entry:['entry','entryprice','buyprice','averagebuyprice','avgbuyprice'],exit:['exitprice','exit','sellprice','averagesellprice','avgsellprice'],status:['status','tradestatus']};
+function csvKey(v){return String(v??'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');}
+function csvRows(text,delimiter=','){
+ const rows=[];let row=[],field='',q=false;const s=String(text).replace(/^\uFEFF/,'');
+ for(let i=0;i<s.length;i++){const c=s[i];if(c==='"'){if(q&&s[i+1]==='"'){field+='"';i++;}else if(q||!field.trim()){q=!q;}else field+=c;}else if(!q&&c===delimiter){row.push(field.trim());field='';}else if(!q&&(c==='\n'||c==='\r')){if(c==='\r'&&s[i+1]==='\n')i++;row.push(field.trim());if(row.some(Boolean))rows.push(row);row=[];field='';}else field+=c;}
+ if(q)throw Error('Unclosed quoted CSV field. Re-export the original file.');row.push(field.trim());if(row.some(Boolean))rows.push(row);return rows;
 }
-
-/* ═══════════════════════════════════════════════════════════
-   UNIVERSAL CSV IMPORTER — Zerodha · Dhan · Upstox · Groww
-   Angel One · Fyers · ICICI · Kotak · 5Paisa · Generic
-   ═══════════════════════════════════════════════════════════ */
-
-// ── Broker detection profiles (ported from Indian Broker CSV Analyzer) ──
-const BROKER_PROFILES={
-  angel_tradebook:{name:'Angel One',
-    detect:h=>h.includes('trade no.')||(h.includes('net qty')&&h.includes('net rate')&&h.includes('scrip'))||(h.includes('client id')&&h.includes('net rate')),
-    map:r=>({symbol:r['Scrip']||r['Symbol']||r['symbol'],trade_date:r['Trade Date']||r['Date'],trade_type:(r['Buy/Sell']||r['B/S']||r['Type']||'').toLowerCase().startsWith('b')?'buy':'sell',quantity:parseFloat(r['Net Qty']||r['Qty']||r['Quantity'])||0,price:parseFloat(r['Net Rate']||r['Price']||r['Trade Price'])||0,exchange:r['Exchange']||'NSE',broker:'Angel One'})},
-  dhan_tradebook:{name:'Dhan',
-    detect:(h,raw,fn)=>fn.includes('globaltransction')||fn.includes('globaltransaction')||(h.includes('particulars')&&(h.includes('debit')||h.includes('credit')))||(h.includes('script name')&&h.includes('buy/sell'))||(h.includes('scrip name')&&h.includes('buy/sell')&&h.includes('qty')&&!h.includes('net qty')),
-    map:r=>{const keys=Object.keys(r);const get=(...ns)=>{for(const n of ns)for(const k of keys)if(k.trim().toLowerCase()===n.toLowerCase())return(r[k]||'').trim();return '';};
-      const rawSide=(get('Buy/Sell','B/S','Type','Trade Type','Transaction Type','Side','buy_sell')||'').toLowerCase();
-      return{symbol:get('Script Name','Scrip Name','Scrip','Symbol','Instrument','Security','Stock'),trade_date:get('Date','Trade Date','Order Date','Transaction Date','Txn Date').split('T')[0],trade_type:rawSide.startsWith('b')?'buy':rawSide.startsWith('s')?'sell':rawSide,quantity:parseFloat(get('Qty','Quantity','Net Qty','Traded Qty','Qty.'))||0,price:parseFloat(get('Price','Rate','Trade Price','Avg Price','Net Rate','Exec Rate'))||0,exchange:get('Exchange','Exch')||'NSE',broker:'Dhan'};}},
-  zerodha_tradebook:{name:'Zerodha',
-    detect:h=>h.includes('symbol')&&h.includes('trade_id')&&h.includes('order_id')&&h.includes('auction'),
-    map:r=>({symbol:r.symbol,trade_date:(r.trade_date||'').split('T')[0],trade_type:(r.trade_type||'').toLowerCase(),quantity:parseFloat(r.quantity)||0,price:parseFloat(r.price)||0,exchange:r.exchange||'NSE',broker:'Zerodha'})},
-  upstox_tradebook:{name:'Upstox',
-    detect:h=>(h.includes('instrument')&&h.includes('trade_num'))||(h.includes('transaction_type')&&h.includes('scrip_name'))||h.includes('avg. price')||(h.includes('trade no')&&!h.includes('trade no.')&&(h.includes('instrument')||h.includes('avg. price')||h.includes('trade price'))),
-    map:r=>({symbol:r['Instrument']||r['Symbol']||r['symbol'],trade_date:r['Trade Date']||r['trade_date']||r['Date'],trade_type:(r['Trade Type']||r['B/S']||r['buy_sell']||'').toLowerCase().includes('b')?'buy':'sell',quantity:parseFloat(r['Qty']||r['Quantity']||r['qty.']||r['quantity'])||0,price:parseFloat(r['Price']||r['Avg. Price']||r['Trade Price'])||0,exchange:r['Exchange']||r['exchange']||'NSE',broker:'Upstox'})},
-  groww_tradebook:{name:'Groww',
-    detect:h=>h.includes('stock symbol')||(h.includes('order type')&&h.includes('stock')),
-    map:r=>({symbol:r['Stock Symbol']||r['Symbol']||r['Scrip'],trade_date:r['Order Date']||r['Date']||r['Trade Date'],trade_type:(r['Order Type']||r['Trade Type']||r['Type']||'').toLowerCase().includes('buy')?'buy':'sell',quantity:parseFloat(r['Quantity']||r['Qty'])||0,price:parseFloat(r['Price']||r['Trade Price']||r['Avg Price'])||0,exchange:r['Exchange']||'NSE',broker:'Groww'})},
-  fyers_tradebook:{name:'Fyers',
-    detect:h=>h.includes('symbol')&&(h.includes('tradenum')||h.includes('tradeno')),
-    map:r=>({symbol:r['Symbol']||r['symbol'],trade_date:r['Date']||r['Trade Date'],trade_type:(r['Side']||r['Buy/Sell']||r['Type']||'').toLowerCase().includes('buy')?'buy':'sell',quantity:parseFloat(r['Qty']||r['Quantity'])||0,price:parseFloat(r['Price']||r['Trade Price'])||0,exchange:r['Exchange']||'NSE',broker:'Fyers'})},
-  kotak_tradebook:{name:'Kotak',
-    detect:h=>(h.includes('scrip')&&h.includes('transaction type'))||(h.includes('kotak')),
-    map:r=>({symbol:r['Scrip']||r['Symbol'],trade_date:r['Date']||r['Trade Date'],trade_type:(r['Transaction Type']||r['Buy/Sell']||'').toLowerCase().startsWith('b')?'buy':'sell',quantity:parseFloat(r['Quantity']||r['Qty'])||0,price:parseFloat(r['Price']||r['Rate'])||0,exchange:r['Exchange']||'NSE',broker:'Kotak'})},
-  icici_tradebook:{name:'ICICI Direct',
-    detect:h=>(h.includes('scrip code')&&h.includes('action'))||(h.includes('icici')),
-    map:r=>({symbol:r['Scrip Name']||r['Scrip']||r['Symbol'],trade_date:r['Trade Date']||r['Date'],trade_type:(r['Action']||r['Buy/Sell']||r['Type']||'').toLowerCase().startsWith('b')?'buy':'sell',quantity:parseFloat(r['Quantity']||r['Qty'])||0,price:parseFloat(r['Price']||r['Rate'])||0,exchange:r['Exchange']||'NSE',broker:'ICICI Direct'})},
-  generic:{name:'Generic',
-    detect:()=>true,
-    map:r=>{const keys=Object.keys(r);const g=(...ns)=>{for(const n of ns)for(const k of keys)if(k.toLowerCase().replace(/[\s_.]/g,'')===n.toLowerCase().replace(/[\s_.]/g,''))return r[k];return '';};
-      const side=(g('tradetype','buysell','side','type','ordertype','transactiontype')||'').toLowerCase();
-      return{symbol:g('symbol','scripname','instrument','stock','scrip')||r[keys[0]],trade_date:(g('tradedate','orderdate','date','executiontime')||'').split('T')[0],trade_type:side.includes('buy')||side==='b'?'buy':side.includes('sell')||side==='s'?'sell':side,quantity:parseFloat(g('quantity','qty','tradedquantity','filledquantity'))||0,price:parseFloat(g('price','tradeprice','avgprice','netrate','executionprice'))||0,exchange:g('exchange','exch')||'NSE',broker:'Generic'};}},
-};
-
-function uiParseCSVRaw(text){
-  const lines=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n');
-  const rows=[];
-  for(const line of lines){
-    if(!line.trim()){rows.push(null);continue;}
-    const cols=[];let cur='',inQ=false;
-    for(let i=0;i<line.length;i++){if(line[i]==='"'){inQ=!inQ;}else if(line[i]===','&&!inQ){cols.push(cur.trim());cur='';}else cur+=line[i];}
-    cols.push(cur.trim());rows.push(cols);
-  }
-  return rows;
+function csvFindHeader(text){let best=null;for(const delimiter of [',','\t',';']){let rows;try{rows=csvRows(text,delimiter);}catch(e){continue;}for(let i=0;i<Math.min(rows.length,60);i++){const h=rows[i].map(csvKey),idx={};for(const [k,a] of Object.entries(csvAliases))idx[k]=h.findIndex(v=>a.map(csvKey).includes(v));const journal=idx.entry>=0&&idx.qty>=0&&(idx.symbol>=0||h.includes('name'));const fills=idx.symbol>=0&&idx.date>=0&&idx.side>=0&&idx.qty>=0&&idx.price>=0;const score=(journal||fills?100:0)+Object.values(idx).filter(n=>n>=0).length;if(!best||score>best.score)best={rows,i,h,idx,journal,fills,score};}}if(!best||(!best.journal&&!best.fills))throw Error('No recognized trade header. Use journal backup (Ticker, Entry, Qty) or equity tradebook (Symbol, Date, Buy/Sell, Qty, Price).');return best;}
+function csvNum(s){const v=String(s??'').trim().replace(/[₹,\s]/g,'');return v&&/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)?Number(v):NaN;}
+function csvDate(s){const v=String(s??'').trim();let m,y,mo,d;if((m=v.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[ T])/))){[,y,mo,d]=m;}else if((m=v.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})(?:$|[ T])/))){[,d,mo,y]=m;if(y.length===2)y='20'+y;}else if((m=v.match(/^(\d{1,2})[- /]([a-z]{3,9})[- /](\d{2}|\d{4})(?:$|[ T])/i))){[,d,mo,y]=m;mo=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(mo.slice(0,3).toLowerCase())+1;if(y.length===2)y='20'+y;}else return '';const iso=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const dt=new Date(iso+'T00:00:00Z');return Number.isFinite(+dt)&&dt.toISOString().slice(0,10)===iso?iso:'';}
+function csvSymbol(raw,ex){const s=String(raw??'').trim().toUpperCase().replace(/^(NSE|BSE):/,'');if(!/^[A-Z0-9&_.\-]+$/.test(s))return '';return s.endsWith('.NS')||s.endsWith('.BO')?s:s+(ex.startsWith('BSE')?'.BO':'.NS');}
+function csvParse(text,filename='CSV'){
+ const b=csvFindHeader(text),{rows,i,h,idx,journal}=b;const result={name:filename,kind:journal?'Journal backup':'Equity tradebook',positions:[],fills:[],issues:[],skipped:0};const issue=(n,msg)=>{result.skipped++;if(result.issues.length<30)result.issues.push(`Record ${n}: ${msg}`);};
+ for(let n=i+1;n<rows.length;n++){const row=rows[n];const g=k=>row[idx[k]]||'',v=(...keys)=>{for(const k of keys){const x=h.indexOf(csvKey(k));if(x>=0&&row[x]!==undefined&&row[x]!=='')return row[x];}return '';};if(row.every(x=>!x))continue;
+ const raw=g('symbol'),exchange=(g('exchange')|| (raw.toUpperCase().endsWith('.BO')?'BSE':'NSE')).toUpperCase().trim();const ticker=csvSymbol(raw,exchange),qty=csvNum(g('qty'));if(!Number.isFinite(qty)||qty<=0){issue(n+1,'Invalid quantity');continue;}
+ if(journal){const entry=csvNum(g('entry')),exit=csvNum(g('exit')),date=csvDate(v('EntryDate','Date','Trade Date','Buy Date')),exitDate=csvDate(v('ExitDate','Sell Date')),st=g('status').toLowerCase(),status=st?(['closed','sold','exited'].includes(st)?'closed':['active','open','live'].includes(st)?'active':'unknown'):(Number.isFinite(exit)?'closed':'active');const name=v('Name','Stock Name')||raw; if(!name||!Number.isFinite(entry)||entry<=0||!date||status==='unknown'||(status==='closed'&&(!Number.isFinite(exit)||exit<=0))){issue(n+1,'Missing/invalid name, entry price, date, status or exit price');continue;}if(raw&&!ticker){issue(n+1,'Invalid ticker');continue;}const opt=(...ks)=>{const x=csvNum(v(...ks));return Number.isFinite(x)&&x>0?x:null;};const cmp=opt('CMP','Current Price','LTP')||entry;result.positions.push({id:0,name,ticker,exchange,type:v('Type')||'Equity',entry,qty,sl:opt('SL','Stop Loss'),target:opt('Target'),cmp:status==='closed'?exit:cmp,exitPrice:status==='closed'?exit:null,status,date,exitDate:status==='closed'?exitDate:'',setupType:v('SetupType'),marketContext:v('MarketContext'),execution:v('Execution'),emotion:v('Emotion'),notes:v('Notes'),dailyData:[]});continue;}
+ const segment=v('Segment','Instrument Type','Asset Class').toUpperCase();if(segment&&/F&O|FUT|OPT|NFO|BFO|MCX|CDS|DERIV|CURRENCY|COMMODITY/.test(segment)){issue(n+1,'Non-cash equity instrument');continue;}if(!['NSE','BSE','NSE_EQ','BSE_EQ'].includes(exchange)){issue(n+1,'Unsupported exchange: '+exchange);continue;}
+ const date=csvDate(g('date')),s=csvKey(g('side')),side=['b','buy','purchase'].includes(s)?'buy':['s','sell','sale'].includes(s)?'sell':'',price=csvNum(g('price'));if(!ticker||!date||!side||!Number.isFinite(price)||price<=0){issue(n+1,'Invalid symbol, date, side or price');continue;}
+ const time=v('Trade Execution Time','Execution Time','Trade Time','Order Time','Timestamp')||g('date'),tm=time.match(/(?:^|[ T])(\d{1,2}):(\d{2})(?::(\d{2}))?/);const order=tm?`${tm[1].padStart(2,'0')}:${tm[2]}:${tm[3]||'00'}`:'';result.fills.push({ticker,exchange:exchange.startsWith('BSE')?'BSE':'NSE',date,side,qty,price,order,tradeId:v('trade_id','Trade No','Trade Number','TradeNum'),source:filename});
+ }return result;
 }
+function csvBuild(fills){const groups=new Map(),positions=[],warnings=[];let unmatched=0;for(const f of fills){const k=f.exchange+'|'+f.ticker;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(f);}for(const fs of groups.values()){fs.sort((a,b)=>a.date.localeCompare(b.date)||a.order.localeCompare(b.order));const queue=[];const make=(b,qty,s)=>({id:0,name:b.ticker.replace(/\.(NS|BO)$/,''),ticker:b.ticker,exchange:b.exchange,type:'Equity',entry:b.price,qty,cmp:s?s.price:b.price,exitPrice:s?s.price:null,status:s?'closed':'active',date:b.date,exitDate:s?s.date:'',sl:null,target:null,setupType:'',marketContext:'',execution:'',emotion:'',notes:'Imported from equity tradebook (FIFO).',dailyData:[]});for(const f of fs){if(f.side==='buy'){queue.push({...f});continue;}let remaining=f.qty;while(remaining>1e-9&&queue.length){const b=queue[0],q=Math.min(b.qty,remaining);positions.push(make(b,q,f));b.qty-=q;remaining-=q;if(b.qty<=1e-9)queue.shift();}if(remaining>1e-9){unmatched++;if(warnings.length<30)warnings.push(`${f.ticker} ${f.date}: ${remaining} sell shares have no earlier buy in this file.`);}}for(const b of queue)positions.push(make(b,b.qty,null));}return {positions,warnings,unmatched};}
+function csvTradeKey(t){return JSON.stringify([String(t.ticker||t.name||'').toUpperCase().replace(/\.(NS|BO)$/,''),String(t.exchange||'NSE').toUpperCase().replace(/_EQ$/,''),t.date,t.status,+t.entry,+t.qty,t.exitDate||'',t.exitPrice==null?null:+t.exitPrice]);}
+function csvUnique(incoming){const counts=new Map();for(const t of trades){const k=csvTradeKey(t);counts.set(k,(counts.get(k)||0)+1);}return incoming.filter(t=>{const k=csvTradeKey(t),n=counts.get(k)||0;if(n){counts.set(k,n-1);return false;}return true;});}
 
-function uiDetectAndParse(text,filename){
-  const rawLower=text.toLowerCase();
-  const allRows=uiParseCSVRaw(text).filter(r=>r);
-  const HEADER_RE=/symbol|scrip|script|instrument|stock|trade|isin|particulars|buy.?sell|qty|quantity|date|price|rate/i;
-  let headerIdx=0,bestScore=0;
-  for(let i=0;i<Math.min(20,allRows.length);i++){
-    const r=allRows[i];if(!r||r.length<2)continue;
-    const score=r.filter(c=>HEADER_RE.test(c)).length;
-    if(score>bestScore){bestScore=score;headerIdx=i;}
-  }
-  const headers=allRows[headerIdx]||[];
-  const headerStr=headers.join(',').toLowerCase();
-  let profile=null;
-  for(const[key,p]of Object.entries(BROKER_PROFILES)){
-    if(key==='generic')continue;
-    if(p.detect(headerStr,rawLower,(filename||'').toLowerCase())){profile=p;break;}
-  }
-  if(!profile)profile=BROKER_PROFILES.generic;
-  const dataRows=allRows.slice(headerIdx+1);
-  const records=dataRows.filter(r=>r&&r.length>=Math.max(2,headers.length-3)&&r.some(c=>c.trim())).map(r=>{const obj={};headers.forEach((h,i)=>{obj[h.trim()]=(r[i]||'').trim();});return obj;}).filter(r=>Object.values(r).some(v=>v));
-  const mapped=records.map(r=>{try{return profile.map(r);}catch(e){return null;}}).filter(x=>x&&(x.symbol||x.quantity));
-  return{profile,records:mapped};
-}
-
-// ── FIFO position builder (buy fills → matched with sells) ──
-function uiBuildPositions(fills,brokerName){
-  const bySymbol={};
-  fills.forEach(f=>{
-    if(!f.symbol)return;
-    const sym=f.symbol.trim().toUpperCase();
-    if(!bySymbol[sym])bySymbol[sym]=[];
-    bySymbol[sym].push({...f,sym});
-  });
-  const existingKeys=new Set(trades.map(t=>`${(t.ticker||t.name||'').toUpperCase().split('.')[0]}_${t.date}`));
-  const positions=[];
-  Object.entries(bySymbol).forEach(([sym,symFills])=>{
-    symFills.sort((a,b)=>new Date(a.trade_date)-new Date(b.trade_date));
-    const buyQueue=[],closed=[];
-    symFills.forEach(f=>{
-      const isBuy=f.trade_type==='buy'||f.trade_type==='b';
-      if(isBuy){buyQueue.push({qty:f.quantity,price:f.price,date:f.trade_date,exchange:f.exchange||'NSE'});}
-      else if(f.trade_type==='sell'||f.trade_type==='s'){
-        let sq=f.quantity;
-        while(sq>0&&buyQueue.length){
-          const lot=buyQueue[0],m=Math.min(lot.qty,sq);
-          if(m===lot.qty)buyQueue.shift();else buyQueue[0].qty-=m;
-          sq-=m;
-          closed.push({sym,exchange:lot.exchange,entryDate:lot.date,exitDate:f.trade_date,entryPrice:lot.price,exitPrice:f.price,qty:m});
-        }
-      }
-    });
-    // Merge same-day same-entry-exit fills
-    const map={};closed.forEach(c=>{const k=`${c.sym}_${c.entryDate}_${c.exitDate}`;if(!map[k])map[k]={...c,tev:c.qty*c.entryPrice,txv:c.qty*c.exitPrice};else{map[k].qty+=c.qty;map[k].tev+=c.qty*c.entryPrice;map[k].txv+=c.qty*c.exitPrice;}});
-    Object.values(map).forEach(c=>{
-      c.entryPrice=c.tev/c.qty;c.exitPrice=c.txv/c.qty;
-      const key=`${sym}_${c.entryDate}`;
-      if(existingKeys.has(key))return;
-      const ticker=sym.includes('.')?sym:(sym+(c.exchange==='BSE'?'.BO':'.NS'));
-      positions.push({id:0,name:sym,ticker,exchange:c.exchange,type:'Equity',entry:+c.entryPrice.toFixed(2),qty:c.qty,cmp:+c.exitPrice.toFixed(2),exitPrice:+c.exitPrice.toFixed(2),status:'closed',date:c.entryDate,exitDate:c.exitDate,sl:null,target:null,setupType:'',marketContext:'',execution:'',emotion:'',notes:`Imported from ${brokerName}.`,dailyData:[]});
-    });
-    if(buyQueue.length){
-      const tq=buyQueue.reduce((s,l)=>s+l.qty,0),ae=buyQueue.reduce((s,l)=>s+l.qty*l.price,0)/tq,fd=buyQueue[0].date;
-      const key=`${sym}_${fd}`;
-      if(!existingKeys.has(key)){
-        const ticker=sym.includes('.')?sym:(sym+(buyQueue[0].exchange==='BSE'?'.BO':'.NS'));
-        positions.push({id:0,name:sym,ticker,exchange:buyQueue[0].exchange,type:'Equity',entry:+ae.toFixed(2),qty:tq,cmp:+ae.toFixed(2),exitPrice:null,status:'active',date:fd,exitDate:'',sl:null,target:null,setupType:'',marketContext:'',execution:'',emotion:'',notes:`Imported from ${brokerName}.`,dailyData:[]});
-      }
-    }
-  });
-  return positions;
-}
+async function handleCSVImport(e){const file=e.target.files[0];e.target.value='';if(!file)return;openUniversalImport();uiAddFile(file);await uiStartAnalysis();}
 
 // ── Modal state ──
 let uiLoadedFiles=[],uiParsedResults=[],uiAllPositions=[];
@@ -1902,7 +1776,7 @@ function openUniversalImport(){
 function closeUniversalImport(){document.getElementById('universalImportOverlay').classList.remove('open');}
 
 function uiAddFile(file){
-  if(!file.name.endsWith('.csv')){showToast('Please upload .csv files only','error');return;}
+  if(!/\.(csv|txt|tsv)$/i.test(file.name)){showToast('Please upload CSV, TSV or text files','error');return;}
   if(uiLoadedFiles.find(f=>f.name===file.name))return; // no dupes
   uiLoadedFiles.push(file);
   uiRenderFileList();
@@ -1913,7 +1787,7 @@ function uiRenderFileList(){
   const dz=document.getElementById('ui-dropzone');
   if(!dz)return;
   const pills=uiLoadedFiles.map((f,i)=>`<div style="display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;padding:4px 10px;font-size:11px;font-family:var(--mono);margin:3px;">
-    <span style="color:var(--green);">✓</span><span>${f.name}</span><span style="cursor:pointer;color:var(--text3);" onclick="uiRemoveFile(${i})">✕</span>
+    <span style="color:var(--green);">✓</span><span>${escapeHtml(f.name)}</span><span style="cursor:pointer;color:var(--text3);" onclick="uiRemoveFile(${i})">✕</span>
   </div>`).join('');
   dz.querySelector('.drop-title')||0;
   const existing=dz.querySelector('#ui-file-pills');
@@ -1925,7 +1799,7 @@ function uiRenderFileList(){
 function uiRemoveFile(i){
   uiLoadedFiles.splice(i,1);
   uiRenderFileList();
-  if(!uiLoadedFiles.length)document.getElementById('ui-analyze-btn').disabled=true;
+  document.getElementById('ui-analyze-btn').disabled=!uiLoadedFiles.length&&!document.getElementById('ui-csvpaste').value.trim();
 }
 
 function uiSetStep(n){
@@ -1945,34 +1819,15 @@ function uiShowPanel(name){
   const el=document.getElementById('ui-panel-'+name);if(el)el.style.display='block';
 }
 
+let csvWarnings=[],csvHasFills=false,csvImportBusy=false;
 async function uiStartAnalysis(){
-  if(!uiLoadedFiles.length&&!document.getElementById('ui-csvpaste')?.value.trim()){showToast('Upload a CSV file first','error');return;}
-  uiShowPanel('thinking');uiSetStep(2);
-  uiParsedResults=[];
-  const statusEl=document.getElementById('ui-ai-status');
-  const logEl=document.getElementById('ui-ai-log');
-  if(logEl)logEl.textContent='';
-
-  // Process files
-  const filesToProcess=[...uiLoadedFiles];
-  const pasteVal=document.getElementById('ui-csvpaste')?.value.trim();
-  if(pasteVal)filesToProcess.push({name:'pasted-data.csv',_pasted:pasteVal});
-
-  for(const file of filesToProcess){
-    if(statusEl)statusEl.textContent=`Detecting ${file.name}...`;
-    const text=file._pasted?file._pasted:await new Promise(res=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.readAsText(file);});
-    const{profile,records}=uiDetectAndParse(text,file.name);
-    if(logEl)logEl.textContent+=(logEl.textContent?'\n':'')+'✓ '+file.name+' → '+profile.name+' ('+records.length+' fills)';
-    uiParsedResults.push({filename:file.name,profile,records});
-  }
-
-  // Build positions from all files
-  const allFills=uiParsedResults.flatMap(r=>r.records);
-  const brokerName=[...new Set(uiParsedResults.map(r=>r.profile.name))].join(', ');
-  uiAllPositions=uiBuildPositions(allFills,brokerName);
-
-  uiRenderPreview(brokerName);
-}
+ if(csvImportBusy)return;const paste=document.getElementById('ui-csvpaste').value.trim();const files=[...uiLoadedFiles];if(paste)files.push({name:'pasted.csv',_pasted:paste});if(!files.length){showToast('Choose a CSV first','error');return;}
+ csvImportBusy=true;uiShowPanel('thinking');uiSetStep(2);uiParsedResults=[];uiAllPositions=[];csvWarnings=[];csvHasFills=false;
+ try{for(const f of files){try{const r=csvParse(f._pasted??await f.text(),f.name);uiParsedResults.push({profile:{name:r.kind},records:r.fills,positions:r.positions});csvWarnings.push(`${f.name}: ${r.positions.length||r.fills.length} valid records, ${r.skipped} skipped.`,...r.issues.map(x=>f.name+': '+x));}catch(e){csvWarnings.push(f.name+': '+e.message);}}
+ const fills=uiParsedResults.flatMap(r=>r.records);csvHasFills=!!fills.length;const seen=new Set();const unique=fills.filter(f=>{if(!f.tradeId)return true;const k=JSON.stringify([f.exchange,f.ticker,f.date,f.tradeId,f.side,f.qty,f.price]);if(seen.has(k))return false;seen.add(k);return true;});if(unique.length!==fills.length)csvWarnings.push(`${fills.length-unique.length} duplicate fill IDs skipped across selected files.`);
+ const built=csvBuild(unique);csvWarnings.push(...built.warnings);if(built.unmatched)csvWarnings.push(`${built.unmatched} unmatched sell records were not imported. Export the complete buy/sell history.`);uiAllPositions=[...uiParsedResults.flatMap(r=>r.positions),...built.positions];
+ uiRenderPreview([...new Set(uiParsedResults.map(r=>r.profile.name))].join(', ')||'Unrecognized CSV');
+ }catch(e){uiShowPanel('upload');uiSetStep(1);showToast('CSV import failed: '+e.message,'error');}finally{csvImportBusy=false;}}
 
 function uiRenderPreview(brokerName){
   uiSetStep(3);
@@ -1996,10 +1851,12 @@ function uiRenderPreview(brokerName){
   const alertsEl=document.getElementById('ui-preview-alerts');
   if(alertsEl)alertsEl.innerHTML=brokers.map(b=>`<div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:5px;padding:4px 10px;font-size:10px;font-family:var(--mono);color:var(--text2);margin:0 4px 6px 0;">${b}</div>`).join('');
 
-  if(!uiAllPositions.length){
-    if(alertsEl)alertsEl.innerHTML+='<div style="padding:10px 12px;background:var(--red-dim);border:1px solid rgba(239,83,80,0.2);border-radius:6px;font-size:11px;color:var(--red);margin-top:6px;">✗ No positions found. CSV may not be a tradebook format, or has unsupported structure.</div>';
-    uiShowPanel('mapping');return;
-  }
+  const duplicates=uiAllPositions.length-csvUnique(uiAllPositions).length;
+  if(duplicates)csvWarnings.push(`${duplicates} matching journal records will be skipped if merging.`);
+  if(csvHasFills&&trades.length)csvWarnings.push('Tradebooks are reconstructed independently using FIFO. For overlapping exports or updated positions, restore a complete history using Replace (after backing up); Merge does not reconcile earlier open lots.');
+  if(!uiAllPositions.length)csvWarnings.push('No importable positions. Check the details below, then go back and select the correct file.');
+  if(alertsEl)alertsEl.innerHTML+=`<div style="margin:8px 0 12px;padding:10px;border:1px solid var(--border2);border-radius:8px;max-height:160px;overflow:auto;color:var(--text2);font-size:12px;line-height:1.6">${csvWarnings.map(x=>`<div>${escapeHtml(x)}</div>`).join('')}</div>`;
+  document.getElementById('csvCommit').disabled=!uiAllPositions.length;document.getElementById('csvReplace').disabled=!uiAllPositions.length;
 
   // Table
   const hdrs=['Symbol','Entry Date','Exit Date','Qty','Entry ₹','Exit ₹','P&L','Status'];
@@ -2023,18 +1880,15 @@ function uiRenderPreview(brokerName){
 
 function uiGoToMapping(){uiShowPanel('upload');uiSetStep(1);}
 
-function uiDoImport(){
-  if(!uiAllPositions.length){showToast('Nothing to import','error');return;}
-  Object.values(chartInstances).forEach(c=>{try{c.destroy();}catch(e){}});chartInstances={};
-  const maxId=Math.max(...trades.map(t=>t.id||0),0);
-  uiAllPositions.forEach((t,i)=>{t.id=maxId+i+1;});
-  trades=[...trades,...uiAllPositions];
-  save();renderSummary();renderCards();
-  const brokerName=[...new Set(uiParsedResults.map(r=>r.profile.name))].join(', ');
-  document.getElementById('ui-success-msg').textContent=`${uiAllPositions.length} positions from ${brokerName} imported and merged into your journal.`;
-  uiShowPanel('success');uiSetStep(4);
-  showToast(`✓ ${uiAllPositions.length} trades imported from ${brokerName}!`,'success');
-  setTimeout(()=>fetchAllPrices(),800);
+function uiDoImport(replace=false){
+ if(!uiAllPositions.length)return;
+ if(storageRecovery){showToast('Restore a full JSON backup first to unlock protected storage.','error');return;}
+ if(replace&&!confirm(`Replace all ${trades.length} current trades with ${uiAllPositions.length} imported positions? Export a full JSON backup first.`))return;
+ const add=replace?uiAllPositions:csvUnique(uiAllPositions);if(!replace&&csvHasFills&&trades.length&&add.length&&!confirm('Merge independently reconstructed tradebook positions? Overlapping date ranges can duplicate or leave outdated open lots. Use a complete export and Replace instead if unsure.'))return;
+ const maxId=replace?0:trades.reduce((m,t)=>Math.max(m,+t.id||0),0);const next=[...(replace?[]:trades),...add.map((t,i)=>({...t,id:maxId+i+1}))];
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({trades:next,savedAt:new Date().toISOString()}));}catch(e){showToast('Could not save CSV import. Existing journal unchanged; free browser storage or export a backup.','error');return;}
+ trades=next;Object.values(chartInstances).forEach(c=>{try{c.destroy();}catch(e){}});chartInstances={};currentFilter='all';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.textContent.trim()==='ALL'));renderSummary();renderCards();
+ document.getElementById('ui-success-msg').textContent=`${add.length} records ${replace?'restored':'added'}; ${replace?0:uiAllPositions.length-add.length} matching records skipped. ${trades.length} total trades.`;uiShowPanel('success');uiSetStep(4);showToast('CSV saved successfully','success');
 }
 
 function uiReset(){
@@ -2056,7 +1910,7 @@ function uiInitEvents(){
   });
   const paste=document.getElementById('ui-csvpaste');
   if(paste)paste.addEventListener('input',()=>{
-    document.getElementById('ui-analyze-btn').disabled=!paste.value.trim();
+    document.getElementById('ui-analyze-btn').disabled=!uiLoadedFiles.length&&!paste.value.trim();
   });
   const dz=document.getElementById('ui-dropzone');
   if(dz){
